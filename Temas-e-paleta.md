@@ -112,6 +112,8 @@ Implementado no F03:
 
 Definir tokens consistentes para hover, pressed, selected, disabled, focus-visible e danger. O foco é mostrado por um indicador perceptível e não somente por alteração de cor. Disabled não deve ser usado para indicar loading; operações em andamento têm estado próprio.
 
+Implementado no F05 (#6): `intent` e `variant` (`solid`, `soft`, `outline`, `ghost`) são props independentes, resolvidas por uma única função para todos os componentes; cada par de cores que ela produz está na auditoria de contraste. Hover e pressed usam os tokens da intenção, foco usa `focus.ring` só em `:focus-visible`, disabled usa os tokens `state.disabled*` qualquer que seja a intenção, e loading (`aria-busy`) mantém a aparência e o foco. Tabela completa de estados em [`components.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/components.md#states).
+
 ## 7. Tipografia, espaço e forma
 
 Tipografia, ícones e movimento implementados no F04 (#5). **Fonte da verdade:** [`packages/ui/docs/foundations.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/foundations.md) (uso, fonte e licença, zoom/truncamento, regra de ícones, reduced motion) e a tabela gerada em [`tokens.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/tokens.md#typography).

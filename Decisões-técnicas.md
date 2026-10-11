@@ -82,6 +82,8 @@ Comparar `@mui/icons-material` com uma alternativa modular. Verificar bundle ger
 
 **Situação após o F04 (11/10/2026):** continua aberta. O F04 entregou só o primitivo, independente de set: `Icon` (SVG inline, `currentColor`, tamanhos `iconSize`) e `iconAccessibilityProps`, cujo tipo exige `label` (funcional) **ou** `decorative`. Qualquer set escolhido depois se encaixa nessa regra. A estratégia de import é do F05.
 
+**Estratégia de uso definida no F05 (11/10/2026):** os componentes recebem ícones por slots (`startIcon`/`endIcon` do `Button`, `children` do `IconButton`, `icon` do `Chip`, `avatar`/`action` do `CardHeader`) e não dependem de nenhum set. Ícones em slots são decorativos, porque o controle já tem nome (texto do `Button` ou `label` obrigatório do `IconButton`). Os poucos glifos desenhados pelos próprios componentes (check, fechar, chevrons) são traços simples feitos para a biblioteca, sem licença de terceiros. Detalhes em [`packages/ui/docs/components.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/components.md#slots-and-icons). A escolha do set recomendado continua aberta.
+
 ### D08. Limites de suporte
 
 Definir versões mínimas de Node.js, React, navegadores e assistive technologies antes do release beta. A baseline de pesquisa não equivale a uma política de suporte.

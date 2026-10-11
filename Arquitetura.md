@@ -87,6 +87,10 @@ Material UI 9 é a baseline de protótipo. A biblioteca deve aproveitar componen
 
 Não é necessário reconstruir do zero um diálogo, menu ou combobox acessível para provar originalidade. O diferencial é a experiência final, a consistência e a ergonomia da API.
 
+**Componentes essenciais (F05):** botões, cards, chips, badges, avatar, divider, skeleton, progresso e carousel usam elementos nativos (`<button>`, `<hr>`, `role="progressbar"`) estilizados com `styled` de `@mui/material/styles` (Emotion) e só `themeVariables`; nenhum deles embrulha um componente do MUI, porque ali o MUI não reduziria risco de semântica ou foco. Componentes complexos (dialog, menu, combobox) continuam candidatos a usar o MUI por baixo (F06/F07).
+
+**Organização do código:** uma pasta por componente, `src/<domínio>/<componente>/index.tsx` com o teste em `index.test.tsx` ao lado. Só `src/<domínio>/index.ts` é entrada pública; utilidades e componentes internos compartilhados ficam em `src/shared/` (sem `index.ts`, portanto sem subpath). O build `unbundle` gera um módulo por componente, e a fixture de consumidor segue o grafo de imports de `buttons`, `data-display` e `feedback` para provar que não alcançam `charts` nem `dashboard`.
+
 ## 5. Styling e SSR
 
 A camada visual será dirigida por tokens em CSS custom properties. O subpath `@midnight-indigo/ui/theme` cria o adaptador de tema para MUI e expõe o provider próprio. O starter usa a integração oficial correspondente à versão instalada do MUI e Next.js para extração/inserção de estilos no App Router.
