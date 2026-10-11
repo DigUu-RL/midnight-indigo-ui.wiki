@@ -1,0 +1,110 @@
+## 1. Regra de tema
+
+O produto é **dark-only**. Não implementar toggle claro/escuro, tema claro oficial ou detecção de preferência clara do sistema. Os consumidores poderão personalizar as cores dentro do modelo visual escuro, mas o projeto não garante que qualquer combinação arbitrária passe por contraste ou acessibilidade.
+
+## 2. Tokens de base
+
+Valores iniciais de referência, sujeitos a auditoria de contraste com cada combinação real de texto, fundo, transparência e estado.
+
+| Token sugerido | Valor inicial | Função |
+|---|---|---|
+| `surface.canvas` | `#020108` | Fundo principal |
+| `surface.sunken` | `#030209` | Superfícies mais profundas |
+| `surface.base` | `#040208` | Navegação e superfícies de base |
+| `surface.raised` | `#0A0716` | Cards e controles elevados |
+| `border.default` | `#352A5E` | Borda padrão indigo |
+| `official.main` | `#FF6AC1` | Rosa oficial das keywords do Midnight Indigo |
+| `default.main` | provisório | Cinza neutro |
+| `success.main` | provisório | Sucesso |
+| `warning.main` | provisório | Atenção |
+| `error.main` | provisório | Erro |
+| `info.main` | provisório | Informação |
+
+`#FF6AC1` é o valor de `keyword` registrado em `tools/theme/theme-palette.ts` no repositório Midnight Indigo. Esse token foi escolhido explicitamente. Não assumir que cor da keyword é automaticamente apropriada para todo texto sobre toda superfície.
+
+## 3. Modelo semântico
+
+Cada intenção terá pelo menos valores de `main`, `light`, `dark`, `contrastText`, `container`, `onContainer` e `border`, além de tokens de estados quando necessários. Os valores derivados devem ser produzidos por uma função determinística ou fornecidos pelo consumidor. A validação deve apontar quando a paleta falha no contraste mínimo exigido.
+
+Intenções públicas:
+
+- `official`: marca, ação principal e destaque;
+- `default`: neutro cinza;
+- `success`: confirmação;
+- `warning`: atenção;
+- `error`: falha;
+- `info`: informação.
+
+A intenção deve ser independente da aparência: `intent="official"` com `variant="outline"` ainda significa marca, mas não usa um preenchimento sólido.
+
+## 4. API de configuração proposta
+
+```ts
+export type SemanticIntent =
+  | 'official'
+  | 'default'
+  | 'success'
+  | 'warning'
+  | 'error'
+  | 'info';
+
+export interface IntentPalette {
+  main: string;
+  light?: string;
+  dark?: string;
+  contrastText?: string;
+  container?: string;
+  onContainer?: string;
+  border?: string;
+}
+
+export interface UiPalette {
+  official: IntentPalette;
+  default: IntentPalette;
+  success: IntentPalette;
+  warning: IntentPalette;
+  error: IntentPalette;
+  info: IntentPalette;
+}
+```
+
+API final pode variar depois do protótipo, mas deve aceitar configuração tipada e possuir uma forma serializável em JSON para configurações que não dependam de funções.
+
+```ts
+const theme = createUiTheme({
+  palette: {
+    official: { main: '#FF6AC1' },
+    default: { main: '#9290A8' },
+    success: { main: '#36C995' },
+    warning: { main: '#F2B84B' },
+    error: { main: '#F06A83' },
+    info: { main: '#65BDEB' },
+  },
+});
+```
+
+Os valores deste exemplo, exceto `official.main`, são apenas propostas de partida. Antes da API estável, preencher ou gerar tokens derivados de forma consistente e executar contraste.
+
+## 5. Configuração por JSON
+
+É permitido ao aplicativo registrar paletas em JSON e carregá-las no provider. A biblioteca deve validar formato, cor inválida, token faltante e fallback. Uma paleta externa não deve precisar modificar o código-fonte da biblioteca.
+
+## 6. Estados
+
+Definir tokens consistentes para hover, pressed, selected, disabled, focus-visible e danger. O foco é mostrado por um indicador perceptível e não somente por alteração de cor. Disabled não deve ser usado para indicar loading; operações em andamento têm estado próprio.
+
+## 7. Tipografia, espaço e forma
+
+- Tokens de fonte, tamanho, peso, altura de linha e letter spacing.
+- Escala de espaçamento única.
+- Raios organizados em escala, incluindo pill para chips, sem obrigar todos os componentes ao mesmo radius.
+- Elevações e sombras calibradas para o fundo escuro; bordas não devem ser substituídas por sombras quando forem necessárias para perceber o limite do controle.
+- Motion tokens com alternativa de movimento reduzido.
+
+## 8. Verificações obrigatórias
+
+- Contraste WCAG aplicável medido nas cores compostas realmente renderizadas.
+- Texto sobre botões, chips e alerts em cada intenção/variante.
+- Estado foco sobre superfícies de cada tipo.
+- Estados de erro e warning não dependem somente de matiz.
+- Temas customizados geram aviso/erro descritivo quando não atingem limites exigidos pelo design system.

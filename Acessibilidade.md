@@ -1,0 +1,33 @@
+## Meta
+
+WCAG 2.2 nível AA é o objetivo de conformidade do projeto. Isso é meta verificável, não promessa automática: cada versão precisa ser testada e problemas conhecidos devem ser documentados.
+
+## Regras transversais
+
+- Todo controle interativo tem nome acessível e semântica apropriada.
+- A ordem de tabulação acompanha a ordem visual/lógica; não usar `tabIndex` positivo.
+- Foco visível, não encoberto por elementos sticky e distinguível em todas as superfícies escuras.
+- Contraste de texto e componentes medido após composição de transparências.
+- Cor nunca é o único sinal de status, erro, seleção ou estado de gráfico.
+- Formulários associam labels, descrições e erro ao controle correto.
+- Dialogs/traps de foco restauram foco ao fechar e têm comportamento coerente de Escape.
+- Respeitar `prefers-reduced-motion` e oferecer alternativa sem animação significativa.
+- Layout suporta zoom e reflow sem corte do conteúdo funcional.
+- Hit targets seguem WCAG 2.2 e diretrizes de usabilidade adequadas ao controle.
+- Mudanças dinâmicas importantes são anunciadas sem bombardear leitores de tela.
+
+## Cores
+
+Targets mínimos: texto normal em 4.5:1; texto grande em 3:1; componentes e indicadores visuais necessários em 3:1, conforme aplicável. A marca rosa `#FF6AC1` deve ser verificada no contexto real de cada uso. Texto escuro sobre rosa será a hipótese inicial para ações preenchidas; não assumir que branco é legível o suficiente em todo tom oficial.
+
+A paleta de estado inclui success, warning, error, info e default. Além de contraste, deve manter diferenças identificáveis para pessoas com deficiências de visão cromática, usando ícones, rótulos e padrões quando necessário.
+
+## Testes
+
+- Testes de componentes com axe-core.
+- Verificação manual de tab/shift-tab, enter/space, setas, Escape e foco/restauração nos controles compostos.
+- Pelo menos uma rodada manual com leitor de tela para formulários, overlays, navegação e exemplos de charts antes de uma release estável.
+- Revisão de contraste para pares de tokens e variantes em CI.
+- Auditoria de reflow/zoom e reduced motion nos fluxos críticos.
+
+Automação ajuda a encontrar falhas, mas não comprova conformidade total. Resultados precisam ser avaliados em contexto.

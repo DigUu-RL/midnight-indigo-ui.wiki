@@ -1,0 +1,151 @@
+## 1. Estratégia de repositório
+
+Monorepo TypeScript com `pnpm` workspaces. O produto publicará **um único pacote npm principal**, `@midnight-indigo/ui`, com entradas públicas por subpath. Charts, dashboard, i18n, tokens, formulários e demais áreas seguem a mesma convenção de importação: `@midnight-indigo/ui/...`.
+
+A separação por domínio será mantida dentro do código-fonte, sem transformar automaticamente cada domínio em um pacote npm diferente.
+
+```text
+repo/
+├── packages/
+│   └── ui/                   # único pacote npm publicável
+│       ├── src/
+│       │   ├── tokens/       # tokens semânticos e CSS variables
+│       │   ├── theme/        # tema dark-only e configuração externa
+│       │   ├── buttons/      # botões e ações
+│       │   ├── forms/        # inputs, selects, grupos e validação visual
+│       │   ├── feedback/     # alerts, dialogs, toast, tooltip e overlays
+│       │   ├── navigation/   # tabs, menus, breadcrumbs e navegação
+│       │   ├── data-display/# cards, tabelas, listas, skeletons e KPIs
+│       │   ├── charts/       # factories e adaptador do motor de gráficos
+│       │   ├── i18n/         # provider, traduções e locale helpers
+│       │   └── dashboard/    # layouts e padrões administrativos reutilizáveis
+│       └── package.json      # exports públicos explícitos por subpath
+├── templates/
+│   └── nextjs-starter/       # aplicação iniciadora consumindo a API pública
+├── fixtures/
+│   └── consumer/             # consumidor externo simulado (testes de artefato)
+├── apps/
+│   ├── docs/                 # documentação interativa
+│   └── playground/           # fixtures para testes manuais e visuais
+├── pnpm-workspace.yaml
+└── README.md
+```
+
+Turborepo permanece candidato para orquestração/cache, sujeito à prova de que agrega valor. Não criar pacotes npm separados para `charts`, `dashboard`, `i18n` ou `tokens` sem uma decisão posterior explícita de mudar a estratégia de publicação.
+
+## 2. Nomes npm e subpaths
+
+O nome do produto é **Midnight Indigo: UI**. O pacote npm principal pretendido é `@midnight-indigo/ui`, pendente de verificação final de disponibilidade e propriedade do namespace.
+
+O npm não trata `@midnight-indigo/ui/charts` como um segundo pacote independente. Essa forma será um **subpath exportado** pelo pacote `@midnight-indigo/ui`, declarado no campo `exports` do `package.json`. Assim, o consumidor instala um pacote e importa a área de que precisa:
+
+```tsx
+import { Button, Card } from '@midnight-indigo/ui';
+import { TextField, Select, Checkbox } from '@midnight-indigo/ui/forms';
+import { createLineChart, Chart } from '@midnight-indigo/ui/charts';
+import { I18nProvider, useTranslation } from '@midnight-indigo/ui/i18n';
+import { DashboardLayout } from '@midnight-indigo/ui/dashboard';
+import { createUiTheme, UiProvider } from '@midnight-indigo/ui/theme';
+import '@midnight-indigo/ui/styles.css';
+```
+
+Os subpaths públicos previstos são `./tokens`, `./theme`, `./buttons`, `./forms`, `./feedback`, `./navigation`, `./data-display`, `./charts`, `./i18n` e `./dashboard`, além da entrada principal `.` e dos estilos públicos. A lista definitiva deve ser intencional, documentada e coberta por testes de artefato.
+
+Isso oferece uma hierarquia consistente e imports granulares, mas implica que **todos os subpaths compartilham o mesmo pacote e ciclo de versão**. As áreas serão separáveis na API e no bundle, não instaláveis nem versionáveis de forma independente.
+
+O `templates/nextjs-starter` é uma aplicação completa de exemplo/partida, portanto permanece um template do repositório ou artefato de scaffolding; não é um módulo importável do pacote UI. Os componentes e layouts que o compõem serão importados por `@midnight-indigo/ui/dashboard` e pelos demais subpaths relevantes.
+
+## 3. Direção das dependências
+
+```text
+                         ┌── tokens ──> theme ──┐
+@midnight-indigo/ui ─────┼── components/forms ──┼──> dashboard subpath
+                         ├── i18n               │
+                         └── charts (entrypoint separado; engine opcional)
+
+        templates/nextjs-starter consome apenas os subpaths de que precisa
+```
+
+- O pacote npm contém todos os domínios, mas a entrada raiz não deve reexportar de modo que carregue módulos pesados por efeito colateral.
+- `tokens` não depende de React.
+- Componentes base e formulários não importam `charts` nem o motor de gráficos.
+- `charts` usa um adaptador para o motor escolhido, sem vazar tipos internos desnecessários na API pública.
+- Avaliar o motor de gráficos como `optional peerDependency`, com instruções claras para instalar a integração quando o consumidor importar `@midnight-indigo/ui/charts`. Validar esse contrato com npm, TypeScript, bundlers e build Next.js antes de congelá-lo.
+- `i18n` não depende de Next.js e pode ser usado em qualquer aplicação React.
+- O subpath `dashboard` compõe componentes base. Integração de gráficos deve ser via slot/composição ou import explícito do subpath `charts`, sem puxar o engine silenciosamente.
+- O starter consome os exports públicos como usuário externo, sem imports por caminhos internos do repositório.
+
+## 4. Material UI como base comportamental
+
+Material UI 9 é a baseline de protótipo. A biblioteca deve aproveitar componentes maduros onde eles reduzem risco de semântica, foco, navegação por teclado e overlays complexos. A implementação pública deve:
+
+- expor nomes, tokens, variantes e contratos próprios;
+- adaptar props em vez de repassar cegamente a API MUI inteira;
+- manter escape hatch documentado quando isso não comprometer os invariantes;
+- evitar criar wrappers que não ofereçam valor além de mudar o nome;
+- isolar importações do MUI em adaptadores/componentes internos quando isso facilitar futuras trocas.
+
+Não é necessário reconstruir do zero um diálogo, menu ou combobox acessível para provar originalidade. O diferencial é a experiência final, a consistência e a ergonomia da API.
+
+## 5. Styling e SSR
+
+A camada visual será dirigida por tokens em CSS custom properties. O subpath `@midnight-indigo/ui/theme` cria o adaptador de tema para MUI e expõe o provider próprio. O starter usa a integração oficial correspondente à versão instalada do MUI e Next.js para extração/inserção de estilos no App Router.
+
+A combinação exata de MUI, engine de estilos e App Router precisa ser prototipada na fundação. Validar HTML inicial, CSS no servidor, streaming, hidratação, navegação e ausência de flash visual. Não assumir que um Provider client-side sozinho resolve a extração de estilos.
+
+Componentes interativos serão Client Components quando necessário. Layouts estáticos do starter devem permanecer Server Components sempre que possível.
+
+## 6. Exports públicos e build
+
+O campo `exports` deve enumerar as entradas públicas, encaminhando cada subpath para os artefatos ESM e declarations correspondentes. Exemplo conceitual:
+
+```json
+{
+  "name": "@midnight-indigo/ui",
+  "exports": {
+    ".": "./dist/index.js",
+    "./tokens": "./dist/tokens/index.js",
+    "./theme": "./dist/theme/index.js",
+    "./buttons": "./dist/buttons/index.js",
+    "./forms": "./dist/forms/index.js",
+    "./feedback": "./dist/feedback/index.js",
+    "./navigation": "./dist/navigation/index.js",
+    "./data-display": "./dist/data-display/index.js",
+    "./charts": "./dist/charts/index.js",
+    "./i18n": "./dist/i18n/index.js",
+    "./dashboard": "./dist/dashboard/index.js",
+    "./styles.css": "./dist/styles.css"
+  }
+}
+```
+
+É apenas um mapa conceitual; o manifesto final precisará também incluir condições ESM/types quando necessário e refletir os caminhos reais do build. Não expor registries ou internals. Testes devem importar **todos os subpaths públicos** a partir do output empacotado, simulando o consumidor.
+
+## 7. Dependências sugeridas
+
+| Área | Candidato inicial | Condição |
+|---|---|---|
+| UI e comportamento | `@mui/material` v9 | Prototipar API própria e SSR antes de congelar |
+| Ícones | `@mui/icons-material` ou set equivalente | Verificar consistência visual, tree-shaking e licença |
+| Gráficos | Apache ECharts 6.x | Acessível via `@midnight-indigo/ui/charts`; engine opcional e isolado |
+| Traduções | `i18next` + `react-i18next` | JSON é o formato público; evitar API exclusiva de Next |
+| Form state adapter | `react-hook-form` como integração opcional | Não obrigar todas as aplicações a usá-lo |
+| Schema validation | exemplo opcional com Zod | Não incluir motor de validação no núcleo sem necessidade |
+| Teste unitário | Vitest + Testing Library | Exercitar comportamento observável |
+| Teste E2E | Playwright | SSR, navegação e fluxos críticos |
+| A11y | axe-core integrado a testes | Complementar a revisão manual |
+| Release | Changesets | Versionamento único do pacote publicável |
+
+Todos os candidatos devem ser revalidados por compatibilidade com versões, licença, manutenção e requisitos de pacote antes da inclusão.
+
+## 8. Convenções
+
+- TypeScript strict e `exactOptionalPropertyTypes` quando viável.
+- API pública documentada e versionada; evitar expor tipos internos do MUI sem intenção explícita.
+- Tokens semânticos em vez de hexadecimais dispersos.
+- Testes de integração importam o output compilado quando aplicável.
+- Declarar `dependencies`, `peerDependencies` e `optionalDependencies`/peers com intenção explícita.
+- Dependências opcionais e pesadas ficam em subpaths separados ou são carregadas dinamicamente.
+- A entrada raiz e cada subpath têm testes de bundle/import que provem que importar um botão não carrega o engine de gráficos.
+
+---
