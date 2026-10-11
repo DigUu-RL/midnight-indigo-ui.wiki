@@ -38,6 +38,15 @@ Este documento diferencia decisões já confirmadas de propostas ainda abertas. 
 
 **Candidata inicial:** Inter. Precisamos decidir se a fonte será incluída via pacote de fontes com licença compatível, hospedada no starter por `next/font/local`, ou apenas declarada como prioridade com fallback. O template precisa funcionar sem chamadas externas para baixar fontes em runtime.
 
+**Escolha provisória (F04, 11/10/2026):** Inter, declarada como prioridade com fallback **e** self-hosted pela aplicação. Detalhes em [`packages/ui/docs/foundations.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/foundations.md).
+
+- A biblioteca não distribui arquivo de fonte nem faz requisições: o token `fontFamily.sans` é `'Inter Variable', Inter, ui-sans-serif, system-ui, ...`, e `fontFamily.mono` usa só fontes do sistema.
+- O starter instala `@fontsource-variable/inter` (um arquivo variável por subset, todos os pesos) e importa no layout raiz; o bundler serve os arquivos da própria origem. `next/font/local` com os mesmos arquivos também serve.
+- Licença: SIL Open Font License 1.1 — permite empacotar, hospedar e redistribuir com software, inclusive comercial; não permite vender a fonte isolada nem manter o nome Inter numa versão modificada. Compatível com o MIT do código.
+- Verificado por teste no starter: nenhum host do Google Fonts no HTML, todos os `@font-face` apontam para a mesma origem e o arquivo responde `font/woff2`.
+
+Ainda falta, antes do release público: confirmar a escolha da família (ou trocar, o que só muda o token e o pacote do starter).
+
 ### D03. Estratégia final de styling e Next.js
 
 Prototipar o motor de estilos recomendado pela versão selecionada do MUI e sua integração de cache no App Router. Revalidar Emotion/integração oficial, renderização em streaming, CSS no servidor, hidratação e compatibilidade com a versão de React adotada.
@@ -70,6 +79,8 @@ Escolher ferramenta de build após uma prova de conceito que publique ESM e decl
 ### D07. Fonte de ícones
 
 Comparar `@mui/icons-material` com uma alternativa modular. Verificar bundle gerado, semântica dos ícones, APIs de import e compatibilidade de licença.
+
+**Situação após o F04 (11/10/2026):** continua aberta. O F04 entregou só o primitivo, independente de set: `Icon` (SVG inline, `currentColor`, tamanhos `iconSize`) e `iconAccessibilityProps`, cujo tipo exige `label` (funcional) **ou** `decorative`. Qualquer set escolhido depois se encaixa nessa regra. A estratégia de import é do F05.
 
 ### D08. Limites de suporte
 

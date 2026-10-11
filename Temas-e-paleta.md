@@ -114,6 +114,26 @@ Definir tokens consistentes para hover, pressed, selected, disabled, focus-visib
 
 ## 7. Tipografia, espaço e forma
 
+Tipografia, ícones e movimento implementados no F04 (#5). **Fonte da verdade:** [`packages/ui/docs/foundations.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/foundations.md) (uso, fonte e licença, zoom/truncamento, regra de ícones, reduced motion) e a tabela gerada em [`tokens.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/tokens.md#typography).
+
+| Papel | Tamanho / altura de linha / peso | Uso |
+|---|---|---|
+| `display` | 2.25rem / 1.2 / 700 | Números-chave e títulos de destaque |
+| `headingLarge` | 1.75rem / 1.25 / 600 | Título da página (`h1`) |
+| `headingMedium` | 1.375rem / 1.3 / 600 | Título de seção (`h2`) |
+| `headingSmall` | 1.125rem / 1.4 / 600 | Título de card, painel e dialog (`h3`) |
+| `body` | 1rem / 1.5 / 400 | Texto padrão (aplicado ao `body` pelo provider) |
+| `bodySmall` | 0.875rem / 1.5 / 400 | Células de tabela, texto auxiliar |
+| `label` | 0.875rem / 1.4 / 500 | Botões, labels, tabs, menus |
+| `caption` | 0.75rem / 1.4 / 400 | Datas, notas, anotações |
+| `code` | 0.875rem / 1.5 / 400 (mono) | Código e identificadores |
+
+- Tamanhos em `rem` e alturas de linha sem unidade: acompanham zoom e o tamanho de texto do navegador.
+- Ícones: `Icon` exige `label` (funcional) ou `decorative`; tamanhos `iconSize` `small`/`medium`/`large` ou `1em`; cor `currentColor`.
+- Movimento: durações viram `0ms` em CSS sob reduced motion; o `UiProvider` zera as transições do MUI e desliga o ripple; `usePrefersReducedMotion()` para animações em JavaScript.
+
+Requisitos originais:
+
 - Tokens de fonte, tamanho, peso, altura de linha e letter spacing.
 - Escala de espaçamento única.
 - Raios organizados em escala, incluindo pill para chips, sem obrigar todos os componentes ao mesmo radius.
