@@ -23,6 +23,8 @@ Implementados no F02 (#3) em `@midnight-indigo/ui/tokens`. **Fonte da verdade:**
 | `intent.error.main` | `#F2545B` (provisório) | Erro — trocado de `#F06A83`, próximo demais do rosa oficial |
 | `intent.info.main` | `#65BDEB` (provisório) | Informação |
 
+**Camadas (F07, #8):** `layer.base` 0, `layer.sticky` 1100, `layer.drawer` 1200, `layer.dialog` 1300, `layer.popover` 1400, `layer.toast` 1500 e `layer.tooltip` 1600 (`z-index`, também aplicados ao `theme.zIndex` do MUI), e `backdrop.scrim` (`rgb(2 1 8 / 0.72)`, o canvas a 72%) atrás de dialogs e drawers. Uso em [`feedback.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/feedback.md#layers-and-portal).
+
 `#FF6AC1` é o valor de `keyword` registrado em `tools/theme/theme-palette.ts` no repositório Midnight Indigo. Esse token foi escolhido explicitamente. Não assumir que cor da keyword é automaticamente apropriada para todo texto sobre toda superfície.
 
 ## 3. Modelo semântico

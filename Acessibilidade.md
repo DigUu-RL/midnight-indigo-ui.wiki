@@ -25,6 +25,7 @@ A paleta de estado inclui success, warning, error, info e default. Além de cont
 ## Testes
 
 - Testes de componentes com axe-core. Em uso desde o F05: cada teste de componente roda o axe-core no markup renderizado (contraste fica com a auditoria de tokens, porque o jsdom não pinta) e usa Testing Library + user-event para teclado.
+- Overlays e feedback (desde o F07): testes de foco inicial e final, contenção de Tab, Escape, clique fora (inclusive arrasto que termina fora), overlays aninhados, navegação de menu, tooltip que não captura foco e descreve sem nomear, anúncio único de alertas e toasts e toasts audíveis com um dialog aberto. Contratos em [`feedback.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/feedback.md).
 - Verificação manual de tab/shift-tab, enter/space, setas, Escape e foco/restauração nos controles compostos.
 - Pelo menos uma rodada manual com leitor de tela para formulários, overlays, navegação e exemplos de charts antes de uma release estável.
 - Revisão de contraste para pares de tokens e variantes em CI.
