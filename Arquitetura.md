@@ -46,7 +46,7 @@ import { createLineChart, Chart } from '@midnight-indigo/ui/charts';
 import { I18nProvider, useTranslation } from '@midnight-indigo/ui/i18n';
 import { DashboardLayout } from '@midnight-indigo/ui/dashboard';
 import { createUiTheme, UiProvider } from '@midnight-indigo/ui/theme';
-import '@midnight-indigo/ui/styles.css';
+import '@midnight-indigo/ui/styles.css'; // só para páginas sem UiProvider; com ele, o tema já é injetado
 ```
 
 Os subpaths públicos previstos são `./tokens`, `./theme`, `./buttons`, `./forms`, `./feedback`, `./navigation`, `./data-display`, `./charts`, `./i18n` e `./dashboard`, além da entrada principal `.` e dos estilos públicos. A lista definitiva deve ser intencional, documentada e coberta por testes de artefato.
@@ -91,7 +91,13 @@ Não é necessário reconstruir do zero um diálogo, menu ou combobox acessível
 
 A camada visual será dirigida por tokens em CSS custom properties. O subpath `@midnight-indigo/ui/theme` cria o adaptador de tema para MUI e expõe o provider próprio. O starter usa a integração oficial correspondente à versão instalada do MUI e Next.js para extração/inserção de estilos no App Router.
 
-A combinação exata de MUI, engine de estilos e App Router precisa ser prototipada na fundação. Validar HTML inicial, CSS no servidor, streaming, hidratação, navegação e ausência de flash visual. Não assumir que um Provider client-side sozinho resolve a extração de estilos.
+A combinação de MUI, engine de estilos e App Router foi prototipada no F03 ([D03](Decisões-técnicas#d03-estratégia-final-de-styling-e-nextjs)). O resultado:
+
+- o `UiProvider` injeta as variáveis do tema como `<style>` hoistable do React 19;
+- a aplicação envolve o provider com `AppRouterCacheProvider` (`@mui/material-nextjs`) para que os estilos do MUI sejam extraídos no servidor;
+- um teste no starter verifica HTML inicial, CSS no servidor, streaming e ausência de duplicação e de flash.
+
+Hidratação e navegação em navegador real ficam para os testes E2E (F17). Referência de uso: [`packages/ui/docs/theme.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/theme.md).
 
 Componentes interativos serão Client Components quando necessário. Layouts estáticos do starter devem permanecer Server Components sempre que possível.
 

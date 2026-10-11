@@ -42,6 +42,17 @@ Este documento diferencia decisões já confirmadas de propostas ainda abertas. 
 
 Prototipar o motor de estilos recomendado pela versão selecionada do MUI e sua integração de cache no App Router. Revalidar Emotion/integração oficial, renderização em streaming, CSS no servidor, hidratação e compatibilidade com a versão de React adotada.
 
+**Escolha provisória (F03, 11/10/2026):** React 19.3 + MUI 9.5 com Emotion 11 + Next.js 16.4 (Turbopack). Detalhes em [`packages/ui/docs/theme.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/theme.md).
+
+- Os tokens chegam aos componentes como CSS custom properties (`--mi-*`). O `UiProvider` (`'use client'`) as injeta num `<style href precedence>` hoistable do React 19, que vai para o `<head>` do primeiro flush e é deduplicado no streaming, em providers aninhados e na hidratação. Por isso o tema não depende do Emotion.
+- Os estilos do MUI (Emotion) são coletados no servidor por `AppRouterCacheProvider` de `@mui/material-nextjs/v16-appRouter`, que a **aplicação** coloca em volta do `UiProvider`. A biblioteca não depende de Next.js.
+- O tema (`UiTheme`) é dado puro e congelado, então um Server Component pode criá-lo e passá-lo ao provider. O tema do MUI é criado dentro do provider (`toMuiTheme`) e não faz parte da API pública padrão.
+- Os stylesheets usam cascade layers, em ordem crescente de prioridade: `midnight-indigo.defaults` (`styles.css`), `midnight-indigo.theme` (provider) e o CSS da aplicação sem layer. Isso independe da ordem de carregamento.
+- O build `unbundle` do tsdown preserva a diretiva `'use client'` por arquivo, e um teste da fixture de consumidor garante isso.
+- Verificado por teste no starter, que serve o build de produção: tema e estilos do MUI no `<head>` do primeiro flush, fundo do canvas renderizado no servidor (sem flash), chunk de `Suspense` chegando depois do shell e nenhum CSS duplicado. A hidratação foi verificada com `hydrateRoot` no jsdom.
+
+Ainda falta validar: hidratação e navegação num navegador real (Playwright, F17) e temas diferentes em providers aninhados, que ainda não são suportados porque o tema é declarado em `:root`.
+
 ### D04. Motor de gráficos
 
 ECharts é a recomendação inicial. Antes da decisão final, validar tamanho do bundle, licenças, acessibilidade, modularização de imports, gráficos exigidos, interações e manutenção de datasets grandes.

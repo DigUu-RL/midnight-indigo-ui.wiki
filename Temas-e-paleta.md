@@ -40,7 +40,17 @@ Intenções públicas:
 
 A intenção deve ser independente da aparência: `intent="official"` com `variant="outline"` ainda significa marca, mas não usa um preenchimento sólido.
 
-## 4. API de configuração proposta
+## 4. API de configuração
+
+Implementada no F03 (#4) em `@midnight-indigo/ui/theme`, também reexportada pela raiz. **Fonte da verdade:** [`packages/ui/docs/theme.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/theme.md), que traz a tabela de fallbacks, as mensagens de erro e warning, as CSS variables, o mapeamento para o MUI e o setup do App Router.
+
+O que mudou em relação à proposta abaixo:
+
+- Os tipos públicos são `UiThemeConfig` → `PaletteConfig` → `IntentConfig`. Cada intenção aceita `main` e os 11 campos derivados documentados em [`tokens.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/tokens.md); todos são opcionais.
+- `createUiTheme(config?, { onWarning? })` retorna `UiTheme` (`tokens` + `warnings`), que é dado puro e serializável.
+- Acessores: `UiProvider`, `useUiTheme()`, `themeVariables` (referências tipadas `var(--mi-*)`), `createThemeStylesheet()` e `toMuiTheme()` (escape hatch explícito para o MUI).
+
+Proposta original, mantida como histórico:
 
 ```ts
 export type SemanticIntent =
@@ -91,6 +101,12 @@ Os valores deste exemplo, exceto `official.main`, são apenas propostas de parti
 ## 5. Configuração por JSON
 
 É permitido ao aplicativo registrar paletas em JSON e carregá-las no provider. A biblioteca deve validar formato, cor inválida, token faltante e fallback. Uma paleta externa não deve precisar modificar o código-fonte da biblioteca.
+
+Implementado no F03:
+
+- `parseUiThemeConfig(json)` aceita o objeto ou o texto JSON. Ele lança `UiThemeConfigError` listando **todos** os problemas, cada um com o caminho (`palette.official.main: invalid color "pink" ...`): cor inválida, intenção ou campo desconhecido, tipo errado ou JSON malformado.
+- Intenções ou campos omitidos usam os defaults. Uma intenção sem `main` usa o `main` padrão dela.
+- Contraste insuficiente gera warning, não erro. O starter carrega `src/theme.json` como exemplo.
 
 ## 6. Estados
 
