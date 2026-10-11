@@ -4,21 +4,24 @@ O produto é **dark-only**. Não implementar toggle claro/escuro, tema claro ofi
 
 ## 2. Tokens de base
 
-Valores iniciais de referência, sujeitos a auditoria de contraste com cada combinação real de texto, fundo, transparência e estado.
+Implementados no F02 (#3) em `@midnight-indigo/ui/tokens`. **Fonte da verdade:** [`packages/ui/docs/tokens.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/tokens.md), gerado a partir do código com todos os tokens, variáveis CSS (`--mi-*`), propósitos e a tabela de contraste auditada em CI. A tabela abaixo resume os valores principais.
 
-| Token sugerido | Valor inicial | Função |
+| Token | Valor | Função |
 |---|---|---|
 | `surface.canvas` | `#020108` | Fundo principal |
 | `surface.sunken` | `#030209` | Superfícies mais profundas |
 | `surface.base` | `#040208` | Navegação e superfícies de base |
 | `surface.raised` | `#0A0716` | Cards e controles elevados |
-| `border.default` | `#352A5E` | Borda padrão indigo |
-| `official.main` | `#FF6AC1` | Rosa oficial das keywords do Midnight Indigo |
-| `default.main` | provisório | Cinza neutro |
-| `success.main` | provisório | Sucesso |
-| `warning.main` | provisório | Atenção |
-| `error.main` | provisório | Erro |
-| `info.main` | provisório | Informação |
+| `surface.overlay` | `#110C22` | Menus, popovers, tooltips e dialogs |
+| `border.default` | `#352A5E` | Borda padrão indigo (decorativa: 1.6:1) |
+| `border.strong` | `#6E62A3` | Limite de inputs e controles (≥ 3:1 em toda superfície) |
+| `focus.ring` | `#B7A8FF` | Indicador de foco (≥ 3:1 em toda superfície) |
+| `intent.official.main` | `#FF6AC1` | Rosa oficial das keywords do Midnight Indigo |
+| `intent.default.main` | `#9290A8` (provisório) | Cinza neutro |
+| `intent.success.main` | `#36C995` (provisório) | Sucesso |
+| `intent.warning.main` | `#F2B84B` (provisório) | Atenção |
+| `intent.error.main` | `#F2545B` (provisório) | Erro — trocado de `#F06A83`, próximo demais do rosa oficial |
+| `intent.info.main` | `#65BDEB` (provisório) | Informação |
 
 `#FF6AC1` é o valor de `keyword` registrado em `tools/theme/theme-palette.ts` no repositório Midnight Indigo. Esse token foi escolhido explicitamente. Não assumir que cor da keyword é automaticamente apropriada para todo texto sobre toda superfície.
 
@@ -77,7 +80,7 @@ const theme = createUiTheme({
     default: { main: '#9290A8' },
     success: { main: '#36C995' },
     warning: { main: '#F2B84B' },
-    error: { main: '#F06A83' },
+    error: { main: '#F2545B' },
     info: { main: '#65BDEB' },
   },
 });
