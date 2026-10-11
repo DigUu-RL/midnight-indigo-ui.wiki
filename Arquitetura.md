@@ -49,7 +49,7 @@ import { createUiTheme, UiProvider } from '@midnight-indigo/ui/theme';
 import '@midnight-indigo/ui/styles.css'; // só para páginas sem UiProvider; com ele, o tema já é injetado
 ```
 
-Os subpaths públicos previstos são `./tokens`, `./theme`, `./buttons`, `./forms`, `./feedback`, `./navigation`, `./data-display`, `./charts`, `./i18n` e `./dashboard`, além da entrada principal `.` e dos estilos públicos. A lista definitiva deve ser intencional, documentada e coberta por testes de artefato.
+Os subpaths públicos previstos são `./tokens`, `./theme`, `./buttons`, `./forms` (com as integrações opcionais `./forms/date-pickers` e `./forms/react-hook-form`, cujas dependências são `optional peerDependencies`), `./feedback`, `./navigation`, `./data-display`, `./charts`, `./i18n` e `./dashboard`, além da entrada principal `.` e dos estilos públicos. A lista definitiva deve ser intencional, documentada e coberta por testes de artefato.
 
 Isso oferece uma hierarquia consistente e imports granulares, mas implica que **todos os subpaths compartilham o mesmo pacote e ciclo de versão**. As áreas serão separáveis na API e no bundle, não instaláveis nem versionáveis de forma independente.
 
@@ -89,7 +89,9 @@ Não é necessário reconstruir do zero um diálogo, menu ou combobox acessível
 
 **Componentes essenciais (F05):** botões, cards, chips, badges, avatar, divider, skeleton, progresso e carousel usam elementos nativos (`<button>`, `<hr>`, `role="progressbar"`) estilizados com `styled` de `@mui/material/styles` (Emotion) e só `themeVariables`; nenhum deles embrulha um componente do MUI, porque ali o MUI não reduziria risco de semântica ou foco. Componentes complexos (dialog, menu, combobox) continuam candidatos a usar o MUI por baixo (F06/F07).
 
-**Organização do código:** uma pasta por componente, `src/<domínio>/<componente>/index.tsx` com o teste em `index.test.tsx` ao lado. Só `src/<domínio>/index.ts` é entrada pública; utilidades e componentes internos compartilhados ficam em `src/shared/` (sem `index.ts`, portanto sem subpath). O build `unbundle` gera um módulo por componente, e a fixture de consumidor segue o grafo de imports de `buttons`, `data-display` e `feedback` para provar que não alcançam `charts` nem `dashboard`.
+**Organização do código:** uma pasta por componente, `src/<domínio>/<componente>/index.tsx` com o teste em `index.test.tsx` ao lado. Só `src/<domínio>/index.ts` é entrada pública; utilidades e componentes internos compartilhados ficam em `src/shared/` (sem `index.ts`, portanto sem subpath). O build `unbundle` gera um módulo por componente, e a fixture de consumidor segue o grafo de imports de `buttons`, `data-display`, `feedback` e `forms` para provar que não alcançam `charts` nem `dashboard`, e que `forms` não carrega MUI X, date-fns nem React Hook Form.
+
+**Imports internos:** nenhum caminho relativo (nem `../` nem `./`). Cada workspace mapeia suas pastas no campo `imports` do próprio `package.json` (`#src/*`, `#test/*`, `#scripts/*`; a raiz tem `#eslint-rules/*`) e importa por eles, ex.: `import { Glyph } from '#src/shared/glyphs/index.tsx'`. O prefixo `#` é exigido pelo Node para subpath imports e funciona igual em Node, tsc, Vitest e tsdown, que reescreve esses imports no `dist` (a fixture verifica que nenhum `#` vaza para o pacote publicado). Outro workspace é importado pelo nome do pacote. A regra `no-restricted-imports` do ESLint impõe isso.
 
 ## 5. Styling e SSR
 

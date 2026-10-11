@@ -16,6 +16,10 @@ Este documento diferencia decisões já confirmadas de propostas ainda abertas. 
 | Internacionalização | JSON e provider extensível; convenção de chaves recomendada, não obrigatória | Fácil de manter e adaptar |
 | Código aberto | MIT para o código próprio | Uso, forks e contribuições simples |
 | Convenção de publicação | Um único pacote npm `@midnight-indigo/ui` com subpaths `@midnight-indigo/ui/...` | Mantém a hierarquia de marca e permite imports modulares sem fragmentar a publicação |
+| API dos campos (F06, 11/10/2026) | Cada campo recebe as props comuns diretamente (`label`, `description`, `error`, `required`, `disabled`, `readOnly`, `loading`); `FormField` é público só para controles próprios, via render function | Um único padrão; sem wrapper obrigatório nem dois estilos concorrentes |
+| Date/time pickers (F06, 11/10/2026) | `@mui/x-date-pickers` (versão community, MIT) + `date-fns` (MIT) como adapter, no subpath `@midnight-indigo/ui/forms/date-pickers` com peers opcionais | Campos por seções acessíveis, calendário e listas de horário na mesma base MUI, sem recursos pagos; `forms` não carrega essas dependências |
+| React Hook Form (F06, 11/10/2026) | Adapter no subpath `@midnight-indigo/ui/forms/react-hook-form` (peer opcional `react-hook-form`); o núcleo tem `Form` próprio, sem motor de schema | Formulários funcionam sem biblioteca; a integração é opt-in e testada à parte |
+| Imports internos (F06, 11/10/2026) | Nunca caminhos relativos (nem `../` nem `./`); subpath imports `#src/*`, `#test/*`... no `package.json` de cada workspace | Renomear ou mover arquivos não quebra imports; `#` é o prefixo exigido pelo Node (`$` foi considerado e não é aceito) |
 
 ## Propostas de implementação
 

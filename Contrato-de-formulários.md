@@ -60,7 +60,7 @@ As escolhas de picker e controles avançados devem respeitar licença MIT/OSS e 
 </FormField>
 ```
 
-O exemplo expressa a intenção da API, não o contrato final. Precisamos decidir se `FormField` compõe o input via children/slot ou se os campos próprios recebem as propriedades comuns diretamente. Não manter dois padrões concorrentes sem uma razão forte.
+**Decidido no F06:** os campos recebem as propriedades comuns diretamente (`<TextField label error required />`); `FormField` é público apenas para controles próprios do consumidor, por render function que entrega `id`, `aria-describedby`, `aria-invalid`, `required`, `disabled` e `readOnly`. Um único padrão.
 
 ## Critérios de aceitação gerais
 
@@ -72,3 +72,16 @@ O exemplo expressa a intenção da API, não o contrato final. Precisamos decidi
 - Campos respeitam `prefers-reduced-motion` e zoom/reflow.
 - Integração com React Hook Form é coberta por exemplos e testes de consumidor.
 - Traduções padrão de required/error/empty/loading são substituíveis; strings não ficam hardcoded.
+
+
+## Implementação (F06)
+
+Referência completa: [`packages/ui/docs/forms.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/forms.md).
+
+- **`@midnight-indigo/ui/forms`**: `FormField`, `Fieldset`, `FormActions`, `TextField`, `TextArea`, `NumberField`, `PasswordField`, `SearchField`, `Select` (nativo), `Combobox` (padrão combobox da APG, teclado do `useAutocomplete` do MUI), `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Switch`, `Slider` (nativo, com slot para valor preciso), `FileUpload` (input nativo; drag-and-drop é complemento), `Form`, `ErrorSummary` e `SubmitButton`.
+- **Checkbox e Switch**: `label` (em negrito, o que o controle ativa) e `description` (o que acontece quando ativo) são opcionais; sem `label`, o nome vem de `aria-label`/`aria-labelledby` e um controle sem nome nenhum lança erro.
+- **Validação**: `Form` (`noValidate`) converte as restrições nativas em mensagens traduzíveis e soma `validate` síncrono ou assíncrono; após um submit com erro, o resumo recebe foco uma vez e os campos são revalidados no blur, sem mover foco nem usar live regions. Estados: `idle`, `validating`, `invalid`, `submitting`, `success`, `error`; sucesso em `role=status`, falha de envio em `role=alert`.
+- **`@midnight-indigo/ui/forms/date-pickers`**: `DatePickersProvider` (locale date-fns e textos do MUI X), `DatePicker`, `TimePicker`, `DateTimePicker`.
+- **`@midnight-indigo/ui/forms/react-hook-form`**: `useFieldController`, `useCheckedController`, `toErrorSummaryItems`.
+- **Textos**: todo texto padrão tem `labels` com defaults exportados (`defaultFormLabels`, `defaultComboboxLabels`, ...); textos com números são funções.
+- **Fora desta entrega**: `SegmentedControl`, `InputGroup` separado (prefixo/sufixo já cobrem o caso comum) e Combobox de seleção múltipla continuam no roadmap.- **Tipagem do MUI X**: as declarações de `@mui/x-date-pickers` importam `react-transition-group/CSSTransition` sem extensão; em `NodeNext` sem `skipLibCheck` isso gera TS7016. `Bundler` não é afetado; a fixture e o `forms.md` mostram a declaração que corrige.
