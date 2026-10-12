@@ -14,7 +14,8 @@ repo/
 │       │   ├── buttons/      # botões e ações
 │       │   ├── forms/        # inputs, selects, grupos e validação visual
 │       │   ├── feedback/     # alerts, dialogs, toast, tooltip e overlays
-│       │   ├── navigation/   # tabs, menus, breadcrumbs e navegação
+│       │   ├── layout/       # container, stack, grid e breakpoints em uso
+│       │   ├── navigation/   # links, tabs, breadcrumbs, paginação e sidebar
 │       │   ├── data-display/# cards, tabelas, listas, skeletons e KPIs
 │       │   ├── charts/       # factories e adaptador do motor de gráficos
 │       │   ├── i18n/         # provider, traduções e locale helpers
@@ -49,7 +50,7 @@ import { createUiTheme, UiProvider } from '@midnight-indigo/ui/theme';
 import '@midnight-indigo/ui/styles.css'; // só para páginas sem UiProvider; com ele, o tema já é injetado
 ```
 
-Os subpaths públicos previstos são `./tokens`, `./theme`, `./buttons`, `./forms` (com as integrações opcionais `./forms/date-pickers` e `./forms/react-hook-form`, cujas dependências são `optional peerDependencies`), `./feedback`, `./navigation`, `./data-display`, `./charts`, `./i18n` e `./dashboard`, além da entrada principal `.` e dos estilos públicos. A lista definitiva deve ser intencional, documentada e coberta por testes de artefato.
+Os subpaths públicos previstos são `./tokens`, `./theme`, `./buttons`, `./forms` (com as integrações opcionais `./forms/date-pickers` e `./forms/react-hook-form`, cujas dependências são `optional peerDependencies`), `./feedback`, `./layout` (desde o F08), `./navigation`, `./data-display`, `./charts`, `./i18n` e `./dashboard`, além da entrada principal `.` e dos estilos públicos. A lista definitiva deve ser intencional, documentada e coberta por testes de artefato.
 
 Isso oferece uma hierarquia consistente e imports granulares, mas implica que **todos os subpaths compartilham o mesmo pacote e ciclo de versão**. As áreas serão separáveis na API e no bundle, não instaláveis nem versionáveis de forma independente.
 
@@ -91,7 +92,9 @@ Não é necessário reconstruir do zero um diálogo, menu ou combobox acessível
 
 **Overlays e feedback (F07):** os overlays usam o MUI por baixo e a biblioteca por cima. `Dialog`, `ConfirmDialog` e `Drawer` compartilham uma camada modal interna (`src/feedback/modal-layer/`) sobre o `Modal` do MUI, com scrim, painel e cabeçalho próprios; `Popover`, `Menu` e `ContextMenu` compartilham `src/feedback/anchored-overlay/` (placement lógico `start`/`end`, superfície e clonagem do gatilho) e `src/feedback/menu-surface/`; `Tooltip` configura o `Tooltip` do MUI. `Alert` e os toasts são markup próprio. Tudo é exportado por `@midnight-indigo/ui/feedback`. Detalhes em [`packages/ui/docs/feedback.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/feedback.md).
 
-**Organização do código:** uma pasta por componente, `src/<domínio>/<componente>/index.tsx` com o teste em `index.test.tsx` ao lado. Só `src/<domínio>/index.ts` é entrada pública; utilidades e componentes internos compartilhados ficam em `src/shared/` (sem `index.ts`, portanto sem subpath). O build `unbundle` gera um módulo por componente, e a fixture de consumidor segue o grafo de imports de `buttons`, `data-display`, `feedback` e `forms` para provar que não alcançam `charts` nem `dashboard`, e que `forms` não carrega MUI X, date-fns nem React Hook Form.
+**Navegação e layout (F08):** `@midnight-indigo/ui/layout` (`Container`, `Stack`, `Grid`, `useBreakpoint`) e `@midnight-indigo/ui/navigation` (`Link`, `Breadcrumbs`, `Tabs`, `TabNavigation`, `Pagination`, `Sidebar`, `NavigationProvider`) são markup próprio estilizado com `styled`; o `Sidebar` reaproveita o `Drawer` do F07 abaixo do breakpoint e uma variante interna do `Tooltip` que nomeia (não descreve) os itens do rail. Os links internos passam pelo componente de link do host via `NavigationProvider`, então a biblioteca não importa Next.js. Os breakpoints ficam em `src/tokens/breakpoints.ts` e as props responsivas em `src/shared/responsive.ts`. Detalhes em [`packages/ui/docs/navigation.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/navigation.md).
+
+**Organização do código:** uma pasta por componente, `src/<domínio>/<componente>/index.tsx` com o teste em `index.test.tsx` ao lado. Só `src/<domínio>/index.ts` é entrada pública; utilidades e componentes internos compartilhados ficam em `src/shared/` (sem `index.ts`, portanto sem subpath). O build `unbundle` gera um módulo por componente, e a fixture de consumidor segue o grafo de imports de `buttons`, `data-display`, `feedback`, `forms`, `layout` e `navigation` para provar que não alcançam `charts` nem `dashboard`, e que `forms` não carrega MUI X, date-fns nem React Hook Form.
 
 **Imports internos:** nenhum caminho relativo (nem `../` nem `./`). Cada workspace mapeia suas pastas no campo `imports` do próprio `package.json` (`#src/*`, `#test/*`, `#scripts/*`; a raiz tem `#eslint-rules/*`) e importa por eles, ex.: `import { Glyph } from '#src/shared/glyphs/index.tsx'`. O prefixo `#` é exigido pelo Node para subpath imports e funciona igual em Node, tsc, Vitest e tsdown, que reescreve esses imports no `dist` (a fixture verifica que nenhum `#` vaza para o pacote publicado). Outro workspace é importado pelo nome do pacote. A regra `no-restricted-imports` do ESLint impõe isso.
 
@@ -123,6 +126,7 @@ O campo `exports` deve enumerar as entradas públicas, encaminhando cada subpath
     "./buttons": "./dist/buttons/index.js",
     "./forms": "./dist/forms/index.js",
     "./feedback": "./dist/feedback/index.js",
+    "./layout": "./dist/layout/index.js",
     "./navigation": "./dist/navigation/index.js",
     "./data-display": "./dist/data-display/index.js",
     "./charts": "./dist/charts/index.js",
