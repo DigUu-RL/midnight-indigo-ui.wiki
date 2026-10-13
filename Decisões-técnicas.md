@@ -38,7 +38,8 @@ Este documento diferencia decisões já confirmadas de propostas ainda abertas. 
 | Performance com grandes volumes (F17, 12/10/2026) | Em jsdom, contagens (tamanho do DOM, chamadas, commits do React por interação), nunca tempo; no navegador, latência de interação pela Event Timing API (base do INP) abaixo de 200 ms e renderização com orçamento de ~3× o medido. Arquivos `*.performance.test.ts(x)` em série; `PERFORMANCE_BUDGET_FACTOR` escala os orçamentos | O build de desenvolvimento do React e do Emotion esconde o custo real; contagens não oscilam com a máquina e pegam regressões de complexidade |
 | Limite de opções do Combobox (F17, 12/10/2026) | `Combobox` renderiza no máximo `maxVisibleOptions` correspondências (padrão 100) e mostra e anuncia `labels.moreOptions(shown, total)` | 10 000 `<li>` levavam ~800 ms para abrir; virtualizar complicaria o `aria-activedescendant` do `useAutocomplete` |
 | Revalidação e ponteiro (F17, 12/10/2026) | Quando um `pointerdown` tira o foco de um campo, o `Form` revalida só depois do `pointerup` | Mensagens mudando entre pressionar e soltar deslocavam o layout e o clique se perdia (o checkbox não marcava) |
-| Audit de licenças (F17, 12/10/2026) | `pnpm check:licenses` aceita MIT, ISC, 0BSD, BSD-2/3, Apache-2.0 e BlueOak nas dependências de produção da fixture de consumidor e do starter; exceções nominais: OFL-1.1 (`@fontsource-variable/inter`) e CC-BY-4.0 (`caniuse-lite`, dados) | Código MIT e gratuito; ferramentas de desenvolvimento não chegam ao usuário |
+| Audit de licenças (F17, 12/10/2026) | `pnpm check:licenses` aceita MIT, ISC, 0BSD, BSD-2/3, Apache-2.0 e BlueOak nas dependências de produção da fixture de consumidor e do starter; exceções nominais: OFL-1.1 (`@fontsource-variable/geist`) e CC-BY-4.0 (`caniuse-lite`, dados) | Código MIT e gratuito; ferramentas de desenvolvimento não chegam ao usuário |
+| Tipografia oficial (D02, 13/10/2026) | [Geist Sans](https://vercel.com/font) substitui a Inter provisória: token `fontFamily.sans` = `'Geist Variable', Geist, ui-sans-serif, system-ui, ...`; o starter self-hosta `@fontsource-variable/geist` (OFL-1.1, pesos 100–900) | Decisão final após pesquisa; mesma arquitetura (biblioteca sem arquivo de fonte, nenhuma requisição externa), só mudam o token e o pacote do starter |
 
 ## Propostas de implementação
 
@@ -59,16 +60,12 @@ Este documento diferencia decisões já confirmadas de propostas ainda abertas. 
 
 ### D02. Tipografia oficial
 
-**Candidata inicial:** Inter. Precisamos decidir se a fonte será incluída via pacote de fontes com licença compatível, hospedada no starter por `next/font/local`, ou apenas declarada como prioridade com fallback. O template precisa funcionar sem chamadas externas para baixar fontes em runtime.
+**Decidida (13/10/2026):** [Geist Sans](https://vercel.com/font), self-hosted pela aplicação, com fallback para fontes do sistema. Substitui a Inter, escolha provisória do F04 (11/10/2026). Detalhes em [`packages/ui/docs/foundations.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/foundations.md).
 
-**Escolha provisória (F04, 11/10/2026):** Inter, declarada como prioridade com fallback **e** self-hosted pela aplicação. Detalhes em [`packages/ui/docs/foundations.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/foundations.md).
-
-- A biblioteca não distribui arquivo de fonte nem faz requisições: o token `fontFamily.sans` é `'Inter Variable', Inter, ui-sans-serif, system-ui, ...`, e `fontFamily.mono` usa só fontes do sistema.
-- O starter instala `@fontsource-variable/inter` (um arquivo variável por subset, todos os pesos) e importa no layout raiz; o bundler serve os arquivos da própria origem. `next/font/local` com os mesmos arquivos também serve.
-- Licença: SIL Open Font License 1.1 — permite empacotar, hospedar e redistribuir com software, inclusive comercial; não permite vender a fonte isolada nem manter o nome Inter numa versão modificada. Compatível com o MIT do código.
-- Verificado por teste no starter: nenhum host do Google Fonts no HTML, todos os `@font-face` apontam para a mesma origem e o arquivo responde `font/woff2`.
-
-Ainda falta, antes do release público: confirmar a escolha da família (ou trocar, o que só muda o token e o pacote do starter).
+- A biblioteca não distribui arquivo de fonte nem faz requisições: o token `fontFamily.sans` é `'Geist Variable', Geist, ui-sans-serif, system-ui, ...`, e `fontFamily.mono` usa só fontes do sistema.
+- O starter instala `@fontsource-variable/geist` (um arquivo variável por subset, pesos 100–900) e importa no layout raiz; o bundler serve os arquivos da própria origem. `next/font/local` com os mesmos arquivos também serve. O pacote `geist` da Vercel (`geist/font/sans`) não foi usado porque o `next/font` gera um nome de família com hash, que não casa com o token.
+- Licença: SIL Open Font License 1.1 — permite empacotar, hospedar e redistribuir com software, inclusive comercial; não permite vender a fonte isolada nem manter o nome Geist numa versão modificada. Compatível com o MIT do código.
+- Verificado por teste no starter: nenhum host do Google Fonts no HTML, existe `@font-face` de `Geist Variable`, todos apontam para a mesma origem e o arquivo responde `font/woff2`.
 
 ### D03. Estratégia final de styling e Next.js
 
