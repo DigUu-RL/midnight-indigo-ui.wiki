@@ -16,4 +16,5 @@
 - [[Gráficos|Contrato-de-gráficos]]
 - [[Internacionalização]]
 - [[Acessibilidade]]
+- [[Testes e CI|Testes-e-integração-contínua]]
 - [[Referências técnicas|Referências-técnicas]]

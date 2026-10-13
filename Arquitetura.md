@@ -24,7 +24,8 @@ repo/
 ├── templates/
 │   └── nextjs-starter/       # aplicação iniciadora consumindo a API pública
 ├── fixtures/
-│   └── consumer/             # consumidor externo simulado (testes de artefato)
+│   ├── consumer/             # consumidor externo simulado (testes de artefato e do tarball)
+│   └── browser/              # Playwright: E2E, acessibilidade, visual e performance no navegador
 ├── apps/
 │   ├── docs/                 # documentação interativa
 │   └── playground/           # fixtures para testes manuais e visuais
@@ -110,7 +111,7 @@ A combinação de MUI, engine de estilos e App Router foi prototipada no F03 ([D
 - a aplicação envolve o provider com `AppRouterCacheProvider` (`@mui/material-nextjs`) para que os estilos do MUI sejam extraídos no servidor;
 - um teste no starter verifica HTML inicial, CSS no servidor, streaming e ausência de duplicação e de flash.
 
-Hidratação e navegação em navegador real ficam para os testes E2E (F17). Referência de uso: [`packages/ui/docs/theme.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/theme.md).
+Hidratação e navegação em navegador real são cobertas pelos testes E2E do F17 (Playwright sobre o build de produção; ver [[Testes e integração contínua|Testes-e-integração-contínua]]). Referência de uso: [`packages/ui/docs/theme.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/theme.md).
 
 Componentes interativos serão Client Components quando necessário. Layouts estáticos do starter devem permanecer Server Components sempre que possível.
 
@@ -152,8 +153,8 @@ O campo `exports` deve enumerar as entradas públicas, encaminhando cada subpath
 | Form state adapter | `react-hook-form` como integração opcional | Não obrigar todas as aplicações a usá-lo |
 | Schema validation | exemplo opcional com Zod | Não incluir motor de validação no núcleo sem necessidade |
 | Teste unitário | Vitest + Testing Library | Exercitar comportamento observável |
-| Teste E2E | Playwright | SSR, navegação e fluxos críticos |
-| A11y | axe-core integrado a testes | Complementar a revisão manual |
+| Teste E2E | Playwright (desde o F17) | Hidratação, navegação, fluxos críticos, regressão visual e performance no navegador |
+| A11y | axe-core em jsdom e no navegador (com contraste) | Complementar a revisão manual |
 | Release | Changesets | Versionamento único do pacote publicável |
 
 Todos os candidatos devem ser revalidados por compatibilidade com versões, licença, manutenção e requisitos de pacote antes da inclusão.
