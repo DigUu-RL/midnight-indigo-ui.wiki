@@ -39,6 +39,7 @@ Este documento diferencia decisões já confirmadas de propostas ainda abertas. 
 | Limite de opções do Combobox (F17, 12/10/2026) | `Combobox` renderiza no máximo `maxVisibleOptions` correspondências (padrão 100) e mostra e anuncia `labels.moreOptions(shown, total)` | 10 000 `<li>` levavam ~800 ms para abrir; virtualizar complicaria o `aria-activedescendant` do `useAutocomplete` |
 | Revalidação e ponteiro (F17, 12/10/2026) | Quando um `pointerdown` tira o foco de um campo, o `Form` revalida só depois do `pointerup` | Mensagens mudando entre pressionar e soltar deslocavam o layout e o clique se perdia (o checkbox não marcava) |
 | Audit de licenças (F17, 12/10/2026) | `pnpm check:licenses` aceita MIT, ISC, 0BSD, BSD-2/3, Apache-2.0 e BlueOak nas dependências de produção da fixture de consumidor e do starter; exceções nominais: OFL-1.1 (`@fontsource-variable/geist`) e CC-BY-4.0 (`caniuse-lite`, dados) | Código MIT e gratuito; ferramentas de desenvolvimento não chegam ao usuário |
+| Internacionalização (F11, 13/10/2026) | `i18next` + `react-i18next` como peers opcionais só do subpath `@midnight-indigo/ui/i18n`: `I18nProvider` (locale, fallback, resources estáticos e `loadMessages` dinâmico, `timeZone`, `currency`), `useI18n`, `useFormatters`, `createI18n` e `createFormatters`. Uma instância por provider/chamada, nunca a global. Os componentes leem seus textos de um contexto interno sem dependência (prop `labels` > provider > default em inglês); a biblioteca publica o namespace `midnight-indigo` em pt-BR e en-US. Chaves sempre camelCase: `pluralSeparator` e `contextSeparator` = `.`, plurais e contextos como objetos aninhados (`count: { one, other }`). Locale, fuso e moeda nunca são inferidos um do outro nem do runtime; formatar data sem fuso ou moeda sem código lança erro | Ecossistema maduro (plurais por `Intl.PluralRules`, contexto, namespaces, backends) sem tornar `forms`, `feedback` etc. dependentes dele; mesma saída no servidor e no navegador |
 | Tipografia oficial (D02, 13/10/2026) | [Geist Sans](https://vercel.com/font) substitui a Inter provisória: token `fontFamily.sans` = `'Geist Variable', Geist, ui-sans-serif, system-ui, ...`; o starter self-hosta `@fontsource-variable/geist` (OFL-1.1, pesos 100–900) | Decisão final após pesquisa; mesma arquitetura (biblioteca sem arquivo de fonte, nenhuma requisição externa), só mudam o token e o pacote do starter |
 
 ## Propostas de implementação
@@ -46,7 +47,6 @@ Este documento diferencia decisões já confirmadas de propostas ainda abertas. 
 - Monorepo `pnpm`, com `packages/ui` como único pacote npm publicável, exports explícitos por subpath e apps/templates não publicados como pacotes da biblioteca.
 - Next.js App Router para o starter e a documentação.
 - Apache ECharts como candidato do motor de gráficos.
-- `i18next` + `react-i18next` como base de tradução.
 - React Hook Form como integração opcional, não requisito do pacote base.
 - Vitest, Testing Library, Playwright e axe-core para a estratégia de testes.
 

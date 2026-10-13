@@ -4,7 +4,7 @@ Todos os textos fornecidos pela UI, charts e dashboard devem ser traduzíveis pe
 
 ## Convenção recomendada
 
-A organização por domínio é forte recomendação, não obrigação:
+A organização por domínio é forte recomendação, não obrigação. Chaves sempre em camelCase; plurais e contextos como objetos aninhados:
 
 ```json
 {
@@ -41,9 +41,17 @@ A estrutura final das mensagens internas deve evitar conflito entre namespace gl
 - Com Next.js, documentar a configuração para evitar mismatch de locale/hidratação.
 - Não inferir que locale equivale a timezone ou moeda.
 
-## Implementação candidata
+## Implementação (F11)
 
-`i18next` e `react-i18next` podem resolver fallback, interpolação, pluralização e hooks. A biblioteca deve preservar uma API própria fina onde isso melhorar ergonomia, sem esconder recursos essenciais do ecossistema nem prender a arquitetura exclusivamente a Next.js.
+Subpath `@midnight-indigo/ui/i18n`, sobre `i18next` e `react-i18next` (peers opcionais; nenhum outro subpath os carrega). Referência completa da API em [`packages/ui/docs/i18n.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/i18n.md).
+
+- `I18nProvider` (Client Component) recebe `locale`, `fallbackLocale`, `resources`, `loadMessages`, `timeZone`, `currency` e `onMissingKey`; cria uma instância própria do i18next (nunca a global) e a compartilha com o `react-i18next` (`useTranslation` e `Trans` funcionam dentro dele).
+- `useI18n(namespace?)` devolve `t`, `changeLocale`, a instância e os formatadores; `useFormatters()` só os formatadores; `createI18n` e `createFormatters` servem fora do React (Server Components, scripts, testes).
+- **Chaves sempre em camelCase.** Plurais e contextos são objetos aninhados (`resultCount: { zero, one, many, other }`, `sorted: { ascending, descending }`): o provider define `pluralSeparator` e `contextSeparator` como `.`, então nenhum `_one`/`_other` aparece nos JSON.
+- **Textos dos componentes:** cada componente lê, nesta ordem, a prop `labels`, o provider e o default em inglês, por um contexto interno sem dependência. O provider monta esses textos do namespace `midnight-indigo`, publicado em pt-BR e en-US com cobertura completa (um teste confere chaves e categorias de plural de cada idioma). Para sobrescrever, basta repetir a chave nos `resources` da aplicação; para um locale novo, enviar suas mensagens (o que faltar vem do `fallbackLocale`).
+- **Formatação:** `Intl` com locale, fuso e moeda informados explicitamente. Formatar data sem `timeZone` ou moeda sem `currency` lança `FormattersConfigurationError` em vez de usar o fuso da máquina. `{{value, datetime}}` e `{{value, currency}}` nas mensagens usam a mesma configuração.
+- **Chave ausente:** reportada uma vez por chave (`console.warn` por padrão) e renderizada como a própria chave; texto da biblioteca ausente volta ao default em inglês.
+- **SSR:** locale, mensagens do primeiro render, fuso e moeda chegam como props do servidor. Teste renderiza no servidor em UTC, hidrata em outro fuso e confirma ausência de mismatch; o starter já envolve a aplicação com o provider (`en-US`; a troca pt-BR/en-US pela rota é do F13).
 
 ## Critérios de aceitação
 
