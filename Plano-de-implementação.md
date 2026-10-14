@@ -53,5 +53,5 @@ Entregar em incrementos verticais, sempre testáveis pelo consumidor. A primeira
 - Documentação dos componentes publicados completa.
 - Traduções padrão completas para os locales iniciais.
 - Critérios de WCAG 2.2 AA testados e exceções conhecidas documentadas.
-- Bundle budgets medidos e checados.
+- Bundle budgets medidos e checados (entregue no F16: `pnpm check:bundle`).
 - Releases automatizadas com teste de artefatos publicados.

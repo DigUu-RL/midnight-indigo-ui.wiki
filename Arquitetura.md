@@ -169,6 +169,6 @@ Todos os candidatos devem ser revalidados por compatibilidade com versões, lice
 - Testes de integração importam o output compilado quando aplicável.
 - Declarar `dependencies`, `peerDependencies` e `optionalDependencies`/peers com intenção explícita.
 - Dependências opcionais e pesadas ficam em subpaths separados ou são carregadas dinamicamente.
-- A entrada raiz e cada subpath têm testes de bundle/import que provem que importar um botão não carrega o engine de gráficos.
+- A entrada raiz e cada subpath têm testes de bundle/import que provem que importar um botão não carrega o engine de gráficos (grafo de imports na fixture de consumidor) e orçamentos de tamanho medidos em CI (`pnpm check:bundle`, ver [Bundle budgets](Testes-e-integração-contínua#bundle-budgets)).
 
 ---

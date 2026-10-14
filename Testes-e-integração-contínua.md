@@ -17,6 +17,8 @@ Estratégia de testes do monorepo (F17, [#18](https://github.com/DigUu-RL/midnig
 | Acessibilidade no navegador | `fixtures/browser/test/starter/accessibility.test.ts` | axe-core (WCAG 2.2 A/AA) | Página renderizada e pintada, **contraste incluído**, também com overlays abertos e no celular |
 | Regressão visual | `fixtures/browser/test/visual` | Playwright `toHaveScreenshot` | Cada seção do starter (tokens, tipografia, componentes, formulário, overlays, navegação, dados) e estados após interação; o dashboard em desktop, rail, erro e celular (canvas do gráfico mascarado) |
 | Performance no navegador | `fixtures/browser/test/performance` + app de cenários (`fixtures/browser/src`) | Playwright, Event Timing API | Latência de interação (como o INP) e tempo de renderização com grandes volumes, no build de produção |
+| Recursos no unmount | `packages/ui/test/unmount-cleanup.test.tsx` | Vitest, jsdom, `test/resource-tracker.ts` | Montar, abrir, focar e desmontar dezenas de componentes (formulário, tabela, gráficos, toasts, overlays, dashboard) devolve todo listener de `window`/`document`, listener de media query, observer (`Resize`/`Intersection`/`Mutation`), interval e frame de animação |
+| Bundle budgets | `scripts/check-bundle-size.ts` + `bundle-budgets.json` | Vite (rolldown), zlib | JS inicial e sob demanda (gzip e brotli) de cada entrada pública e de cada rota do starter abaixo do orçamento; o motor de gráficos nunca no JS inicial |
 | Licenças | `scripts/check-licenses.ts` | `pnpm licenses` | Dependências de produção do que distribuímos com licença permissiva |
 
 Os testes exercitam comportamento real; snapshots ficam restritos às regras de CSS dos estados e às imagens da regressão visual, que mudam só por intenção.
@@ -30,7 +32,8 @@ Os testes exercitam comportamento real; snapshots ficam restritos às regras de 
 | `pnpm test:performance` | Suíte de performance em Node (`packages/ui`) |
 | `pnpm test:browser` | E2E, acessibilidade e visual do starter e componentes no navegador; depois performance no navegador, sozinha |
 | `pnpm check:licenses` | Audit de licenças |
-| `pnpm check` | Gate completo do job `check`: build, typecheck, lint, format, testes, performance em Node, publint/attw, limpeza de `src/`, licenças |
+| `pnpm check:bundle` | Bundle budgets (exige `pnpm build`); `node scripts/check-bundle-size.ts --update` regrava baselines e orçamentos |
+| `pnpm check` | Gate completo do job `check`: build, typecheck, lint, format, testes, performance em Node, publint/attw, limpeza de `src/`, licenças, bundle budgets |
 
 No pacote do navegador (`pnpm --filter @midnight-indigo/browser-tests run <script>`): `test:e2e`, `test:visual`, `test:visual:update` e `test:performance`. Na primeira vez, instale o Chromium: `pnpm --filter @midnight-indigo/browser-tests exec playwright install chromium`.
 
@@ -38,7 +41,7 @@ No pacote do navegador (`pnpm --filter @midnight-indigo/browser-tests run <scrip
 
 `.github/workflows/ci.yml` roda em todo PR e em `main`:
 
-- **check** (Ubuntu com Node 22 e 24, Windows com Node 24): `pnpm build`, `typecheck`, `lint`, `format:check`, `test`, `test:performance`, `check:package`, `check:source`, `check:licenses` e a verificação de que nenhum arquivo gerado ficou fora do `.gitignore`.
+- **check** (Ubuntu com Node 22 e 24, Windows com Node 24): `pnpm build`, `typecheck`, `lint`, `format:check`, `test`, `test:performance`, `check:package`, `check:source`, `check:licenses`, `check:bundle` (a tabela de tamanhos vai para o resumo do job) e a verificação de que nenhum arquivo gerado ficou fora do `.gitignore`.
 - **browser** (Ubuntu, Chromium): build, E2E, visual e performance no navegador. O relatório do Playwright (traces das falhas, diffs visuais e medições) é publicado como artefato `playwright-report` mesmo quando tudo passa.
 
 ## Reproduzir uma falha localmente
@@ -53,6 +56,7 @@ No pacote do navegador (`pnpm --filter @midnight-indigo/browser-tests run <scrip
 | Performance no navegador | `pnpm build` e `pnpm --filter @midnight-indigo/browser-tests run test:performance`. As medições aparecem nas anotações de cada teste no relatório HTML |
 | `check:licenses` | `pnpm check:licenses` lista pacote, versão e licença fora da lista permitida |
 | `check:package` | `pnpm build && pnpm check:package` |
+| `check:bundle` | `pnpm build && pnpm check:bundle`. A saída diz qual entrada passou do orçamento e quanto; crescimento intencional: `--update` e explicação no PR (ver [Bundle budgets](#bundle-budgets)) |
 
 Os servidores (`next start` na porta 3100 e `vite preview` na 4173) são iniciados pelo Playwright; fora do CI, um servidor já aberto nessas portas é reutilizado.
 
@@ -88,11 +92,35 @@ Os orçamentos de tempo ficam em cerca de 3 a 4 vezes o medido num notebook de d
 | `List`, 1 000 itens: renderização | ~200 ms |
 | `Chart` de linha, 3 séries × 1 000 / 10 000 / 100 000 pontos (com uma barra empilhada e um donut): até o motor desenhar, download incluído (13/10/2026) | ~0,4 s / ~0,4 s / ~0,7 s (orçamentos 1,5 / 2 / 4 s) |
 | `Chart`, 10 000 pontos: próximo ponto / ocultar série / zoom | ~100 ms / ~100 ms / ~100 ms |
+| 200 cards × ~10 componentes (F16, 14/10/2026): renderização / digitar num campo / alternar um switch / atualizar todos os cards | ~510 ms / ~48 ms / ~40 ms / ~370 ms (orçamentos 1,5 s / 200 ms / 200 ms / 1,1 s) |
 | Motor de gráficos (chunk próprio do build Vite) | ~203 kB gzip, 171 kB brotli (orçamento 260 kB gzip); chunk inicial ~128 kB gzip, sem o motor |
 
 Processamento em Node (orçamento entre parênteses): ordenar 10 000 linhas por texto ~50 ms (250 ms); 100 000 linhas por texto ~740 ms (3 s), por número ~90 ms (400 ms); filtrar 1 000 000 linhas com índice ~75 ms (400 ms). Ordenar texto com `Intl.Collator` é o limite: ~7 s para 1 000 000 linhas, então colunas de texto grandes devem ser ordenadas no banco.
 
 Limites documentados: `DataTable` no cliente até ~10 000 linhas (acima, `processing="server"`); `Combobox` lista no máximo `maxVisibleOptions` (padrão 100) e pede para digitar e refinar; `List` e `Select` renderizam todos os itens e não são virtualizados.
+
+## Bundle budgets
+
+`pnpm check:bundle` (F16, [#17](https://github.com/DigUu-RL/midnight-indigo-ui/issues/17)) mede o que uma aplicação baixa, comprimido como é servido (gzip nível 9 e brotli), e compara o gzip com `bundle-budgets.json`:
+
+- **Cada entrada pública do pacote** é empacotada a partir do output compilado pelo Vite, como numa aplicação, com tudo o que exporta mantido. As peer dependencies (React, MUI, Emotion, i18next, ...) ficam de fora: são medidas com o starter. O ECharts entra, porque é o pacote que decide quais módulos dele carrega. JS inicial = chunk da entrada e o que ele importa; sob demanda = chunks de `import()`.
+- **Cada rota do starter** (`/` e `/dashboard`) é servida por `next start`; o JS inicial são os scripts do HTML (Next, React, MUI e biblioteca incluídos). O motor de gráficos é medido à parte, como chunk sob demanda, e reprova se aparecer num script inicial.
+
+Orçamento = baseline medida + 10%, arredondado para 256 bytes. Reprova também quem não tem orçamento (subpath novo) ou orçamento sem medição (subpath removido). A tabela vai para o stdout e para o resumo do job no GitHub.
+
+Baseline (14/10/2026, gzip / brotli):
+
+| Entrada | JS inicial | Sob demanda |
+| --- | --- | --- |
+| `@midnight-indigo/ui` (raiz) | 27,0 / 24,0 kB | — |
+| `/tokens` · `/theme` · `/buttons` | 6,2 · 5,6 · 4,2 kB | — |
+| `/forms` · `/forms/date-pickers` · `/forms/react-hook-form` | 15,8 · 4,5 · 0,4 kB | — |
+| `/feedback` · `/layout` · `/navigation` · `/data-display` | 12,2 · 3,5 · 11,1 · 13,5 kB | — |
+| `/charts` | 19,0 / 17,1 kB | 203,5 / 171,3 kB (motor) |
+| `/i18n` · `/dashboard` | 6,6 · 11,5 kB | — |
+| starter `/` · `/dashboard` | 305,1 / 264,9 kB · 287,6 / 249,9 kB | motor 207,1 / 174,8 kB |
+
+Crescimento intencional: `node scripts/check-bundle-size.ts --update` regrava baselines e orçamentos, e o PR explica o porquê; o diff de `bundle-budgets.json` é a revisão.
 
 ## O que os testes do navegador já encontraram
 
@@ -101,6 +129,11 @@ Na entrega do F17, a suíte de navegador encontrou e o PR corrigiu:
 - **Clique perdido no formulário**: depois de um envio inválido, clicar num checkbox não o marcava. O blur do campo anterior acontece no `pointerdown`, revalidava o formulário e o resumo de erros encolhia antes do `pointerup`, então o clique caía fora do alvo. O `Form` agora espera o ponteiro ser solto para atualizar as mensagens.
 - **ARIA inválido no starter**: `aria-label` num `div` sem papel (o placeholder "Loading the team"), proibido pelo ARIA; o axe no jsdom não renderizava esse trecho.
 - **`Combobox` com muitas opções**: 10 000 opções levavam ~800 ms para abrir. Agora ele lista no máximo `maxVisibleOptions` (padrão 100) e anuncia "Showing 100 of N options. Type to narrow the list.".
+
+Na entrega do F16, as medições e a auditoria de recursos encontraram e o PR corrigiu:
+
+- **Tema recriado a cada render**: `<UiProvider theme={createUiTheme(config)}>` num componente que renderiza de novo reconstruía o tema do MUI e renderizava de novo todo componente estilizado: ~148 ms contra ~7 ms com o mesmo objeto, para 600 componentes (jsdom). O `UiProvider` agora mantém o tema anterior enquanto o novo for igual (um tema é dado puro; o JSON é a identidade).
+- **Revalidação pendente depois do unmount**: o `Form` que esperava o `pointerup` para revalidar deixava dois listeners no `document` e um timer se fosse desmontado antes do ponteiro ser solto. A espera agora é cancelada no unmount e no blur seguinte.
 
 Na entrega do F10, os testes dos gráficos com o motor real encontraram e o PR corrigiu:
 
