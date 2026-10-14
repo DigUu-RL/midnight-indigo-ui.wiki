@@ -52,6 +52,7 @@ Subpath `@midnight-indigo/ui/i18n`, sobre `i18next` e `react-i18next` (peers opc
 - **Formatação:** `Intl` com locale, fuso e moeda informados explicitamente. Formatar data sem `timeZone` ou moeda sem `currency` lança `FormattersConfigurationError` em vez de usar o fuso da máquina. `{{value, datetime}}` e `{{value, currency}}` nas mensagens usam a mesma configuração.
 - **Chave ausente:** reportada uma vez por chave (`console.warn` por padrão) e renderizada como a própria chave; texto da biblioteca ausente volta ao default em inglês.
 - **SSR:** locale, mensagens do primeiro render, fuso e moeda chegam como props do servidor. Teste renderiza no servidor em UTC, hidrata em outro fuso e confirma ausência de mismatch; o starter já envolve a aplicação com o provider (`en-US`; a troca pt-BR/en-US pela rota é do F13).
+- **Dashboard (F12):** os textos do próprio shell (`dashboardLayout.skipToContent`, `filterBar.clear`) estão no namespace `midnight-indigo`; os do `Sidebar` podem vir também de `navigation.labels`. Todos os textos da demonstração `/dashboard` do starter estão em `src/messages/en-us.json` e `pt-br.json`, com as mesmas chaves e as categorias de plural de cada idioma (teste no starter).
 
 ## Critérios de aceitação
 
