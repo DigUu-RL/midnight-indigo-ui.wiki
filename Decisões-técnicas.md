@@ -41,12 +41,13 @@ Este documento diferencia decisões já confirmadas de propostas ainda abertas. 
 | Audit de licenças (F17, 12/10/2026) | `pnpm check:licenses` aceita MIT, ISC, 0BSD, BSD-2/3, Apache-2.0 e BlueOak nas dependências de produção da fixture de consumidor e do starter; exceções nominais: OFL-1.1 (`@fontsource-variable/geist`) e CC-BY-4.0 (`caniuse-lite`, dados) | Código MIT e gratuito; ferramentas de desenvolvimento não chegam ao usuário |
 | Internacionalização (F11, 13/10/2026) | `i18next` + `react-i18next` como peers opcionais só do subpath `@midnight-indigo/ui/i18n`: `I18nProvider` (locale, fallback, resources estáticos e `loadMessages` dinâmico, `timeZone`, `currency`), `useI18n`, `useFormatters`, `createI18n` e `createFormatters`. Uma instância por provider/chamada, nunca a global. Os componentes leem seus textos de um contexto interno sem dependência (prop `labels` > provider > default em inglês); a biblioteca publica o namespace `midnight-indigo` em pt-BR e en-US. Chaves sempre camelCase: `pluralSeparator` e `contextSeparator` = `.`, plurais e contextos como objetos aninhados (`count: { one, other }`). Locale, fuso e moeda nunca são inferidos um do outro nem do runtime; formatar data sem fuso ou moeda sem código lança erro | Ecossistema maduro (plurais por `Intl.PluralRules`, contexto, namespaces, backends) sem tornar `forms`, `feedback` etc. dependentes dele; mesma saída no servidor e no navegador |
 | Tipografia oficial (D02, 13/10/2026) | [Geist Sans](https://vercel.com/font) substitui a Inter provisória: token `fontFamily.sans` = `'Geist Variable', Geist, ui-sans-serif, system-ui, ...`; o starter self-hosta `@fontsource-variable/geist` (OFL-1.1, pesos 100–900) | Decisão final após pesquisa; mesma arquitetura (biblioteca sem arquivo de fonte, nenhuma requisição externa), só mudam o token e o pacote do starter |
+| Motor de gráficos (F10, 13/10/2026) | [Apache ECharts](https://echarts.apache.org/) 6.1 (Apache-2.0; dependências zrender BSD-3-Clause e tslib 0BSD) como `optional peerDependency` usada só pelo subpath `@midnight-indigo/ui/charts`, atrás de um adaptador (`charts/chart-engine`, único módulo que importa o motor), carregado por `import()` dinâmico quando o primeiro `Chart` monta. Registra só line, bar, pie e gauge com grid, tooltip, legend e dataZoom, renderers canvas (padrão) e SVG. API: factories tipadas (`createLineChart`, `createAreaChart`, `createBarChart`, `createComposedChart`, `createPieChart`, `createGaugeChart`) que validam, preenchem defaults e congelam uma definição independente do motor, desenhada por `<Chart chart={...}>`; a forma `<Chart type="line" ...>` proposta no contrato foi descartada (um único caminho, com inferência pelos factories). Legenda, zoom e tabela de dados são HTML (botões); setas percorrem os pontos com anúncio em `role="status"`; resumo textual gerado; série diferenciada por cor, marcador, traço e padrão | Motor maduro, modular e de licença permissiva; ~203 kB gzip num chunk à parte, baixado só por quem usa gráficos; a acessibilidade não depende do canvas nem das opções ARIA do motor |
 
 ## Propostas de implementação
 
 - Monorepo `pnpm`, com `packages/ui` como único pacote npm publicável, exports explícitos por subpath e apps/templates não publicados como pacotes da biblioteca.
 - Next.js App Router para o starter e a documentação.
-- Apache ECharts como candidato do motor de gráficos.
+- Apache ECharts como motor de gráficos: decidido no F10 ([D04](#d04-motor-de-gráficos)).
 - React Hook Form como integração opcional, não requisito do pacote base.
 - Vitest, Testing Library, Playwright e axe-core para a estratégia de testes.
 
@@ -84,7 +85,14 @@ Ainda falta validar: hidratação e navegação num navegador real (Playwright, 
 
 ### D04. Motor de gráficos
 
-ECharts é a recomendação inicial. Antes da decisão final, validar tamanho do bundle, licenças, acessibilidade, modularização de imports, gráficos exigidos, interações e manutenção de datasets grandes.
+**Decidida (F10, 13/10/2026):** Apache ECharts 6.1, depois do protótipo pedido aqui. Detalhes em [`packages/ui/docs/charts.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/charts.md) e no [[Contrato de gráficos|Contrato-de-gráficos]].
+
+- **Licença:** `echarts` Apache-2.0, `zrender` BSD-3-Clause, `tslib` 0BSD, todas na lista do `pnpm check:licenses`. Nenhum plugin de terceiros.
+- **Modularidade e bundle:** imports por `echarts/core`, `echarts/charts`, `echarts/components` e `echarts/renderers`, só com o que as factories usam. No build Vite da suíte de navegador o motor fica num chunk próprio de ~605 kB (203 kB gzip, 171 kB brotli), fora do chunk inicial; sem o renderer SVG seriam só 8 kB gzip a menos, então os dois ficam. A entrada `charts` não importa o motor (prova na fixture de consumidor); nenhum outro subpath alcança `charts`.
+- **Datasets grandes:** amostragem LTTB nas linhas e `dataZoom` com `filterMode: 'filter'`: 100 000 pontos × 3 séries desenhados em ~0,7 s; com 10 000 pontos, teclado, legenda e zoom em ~100 ms.
+- **Acessibilidade:** o ECharts não tem navegação por teclado e o canvas é opaco para leitores de tela; a biblioteca esconde o desenho e oferece resumo, anúncios, botões e tabela de dados. O decal (padrão de preenchimento) funciona via `itemStyle.decal` sem o componente ARIA.
+- **Achados do protótipo no ECharts 6:** `decal: 'none'` quebra o pipeline de estilo (a propriedade é omitida); `grid.containLabel` exige `LegacyGridContainLabel` (substituído pelo `outerBounds` padrão); `showTip` por `dataIndex` falha em série amostrada (o tooltip é posicionado pelo pixel da categoria); `axisPointer.triggerEmphasis` precisa ficar no eixo, senão cada movimento redesenha todas as séries.
+- **Manutenção:** projeto da Apache Software Foundation, release 6.1 em maio de 2026; trocar de motor exige só um novo adaptador e um novo tradutor de opção (`chart-option`), sem mudar as factories nem o `Chart`.
 
 ### D05. Exposição pública dos tokens
 

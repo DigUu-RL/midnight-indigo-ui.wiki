@@ -13,6 +13,7 @@ Estratégia de testes do monorepo (F17, [#18](https://github.com/DigUu-RL/midnig
 | Pacote | `pnpm check:package` | publint, attw | `exports`, `types` e formato ESM do pacote publicado |
 | Renderização no servidor | `templates/nextjs-starter/test` | `node:test` sobre `next start` | HTML inicial, CSS no `<head>`, streaming, sem duplicação de estilos nem flash |
 | E2E do starter | `fixtures/browser/test/starter` | Playwright (Chromium) | Hidratação sem erros, formulário, overlays, navegação, tabela, drawer no celular; qualquer erro ou aviso no console reprova o teste |
+| Componentes no navegador | `fixtures/browser/test/components` + app de cenários | Playwright (Chromium) | Componentes que o jsdom não exercita, como os gráficos desenhados pelo motor real: teclado, toque, redimensionamento e axe com contraste |
 | Acessibilidade no navegador | `fixtures/browser/test/starter/accessibility.test.ts` | axe-core (WCAG 2.2 A/AA) | Página renderizada e pintada, **contraste incluído**, também com overlays abertos e no celular |
 | Regressão visual | `fixtures/browser/test/visual` | Playwright `toHaveScreenshot` | Cada seção do starter (tokens, tipografia, componentes, formulário, overlays, navegação, dados) e estados após interação |
 | Performance no navegador | `fixtures/browser/test/performance` + app de cenários (`fixtures/browser/src`) | Playwright, Event Timing API | Latência de interação (como o INP) e tempo de renderização com grandes volumes, no build de produção |
@@ -27,7 +28,7 @@ Os testes exercitam comportamento real; snapshots ficam restritos às regras de 
 | `pnpm build` | Pacote, starter e app de cenários. **Rode antes** dos testes de artefato, do starter e do navegador |
 | `pnpm test` | Unidade, comportamento, exports, fixture de consumidor (inclui o tarball) e SSR do starter |
 | `pnpm test:performance` | Suíte de performance em Node (`packages/ui`) |
-| `pnpm test:browser` | E2E, acessibilidade e visual do starter; depois performance no navegador, sozinha |
+| `pnpm test:browser` | E2E, acessibilidade e visual do starter e componentes no navegador; depois performance no navegador, sozinha |
 | `pnpm check:licenses` | Audit de licenças |
 | `pnpm check` | Gate completo do job `check`: build, typecheck, lint, format, testes, performance em Node, publint/attw, limpeza de `src/`, licenças |
 
@@ -85,6 +86,9 @@ Os orçamentos de tempo ficam em cerca de 3 a 4 vezes o medido num notebook de d
 | `Combobox`, 100 000 opções: abrir / digitar | ~80 ms / ~160 ms |
 | `Select` nativo, 10 000 opções: renderização | ~370–600 ms |
 | `List`, 1 000 itens: renderização | ~200 ms |
+| `Chart` de linha, 3 séries × 1 000 / 10 000 / 100 000 pontos (com uma barra empilhada e um donut): até o motor desenhar, download incluído (13/10/2026) | ~0,4 s / ~0,4 s / ~0,7 s (orçamentos 1,5 / 2 / 4 s) |
+| `Chart`, 10 000 pontos: próximo ponto / ocultar série / zoom | ~100 ms / ~100 ms / ~100 ms |
+| Motor de gráficos (chunk próprio do build Vite) | ~203 kB gzip, 171 kB brotli (orçamento 260 kB gzip); chunk inicial ~128 kB gzip, sem o motor |
 
 Processamento em Node (orçamento entre parênteses): ordenar 10 000 linhas por texto ~50 ms (250 ms); 100 000 linhas por texto ~740 ms (3 s), por número ~90 ms (400 ms); filtrar 1 000 000 linhas com índice ~75 ms (400 ms). Ordenar texto com `Intl.Collator` é o limite: ~7 s para 1 000 000 linhas, então colunas de texto grandes devem ser ordenadas no banco.
 
@@ -97,3 +101,10 @@ Na entrega do F17, a suíte de navegador encontrou e o PR corrigiu:
 - **Clique perdido no formulário**: depois de um envio inválido, clicar num checkbox não o marcava. O blur do campo anterior acontece no `pointerdown`, revalidava o formulário e o resumo de erros encolhia antes do `pointerup`, então o clique caía fora do alvo. O `Form` agora espera o ponteiro ser solto para atualizar as mensagens.
 - **ARIA inválido no starter**: `aria-label` num `div` sem papel (o placeholder "Loading the team"), proibido pelo ARIA; o axe no jsdom não renderizava esse trecho.
 - **`Combobox` com muitas opções**: 10 000 opções levavam ~800 ms para abrir. Agora ele lista no máximo `maxVisibleOptions` (padrão 100) e anuncia "Showing 100 of N options. Type to narrow the list.".
+
+Na entrega do F10, os testes dos gráficos com o motor real encontraram e o PR corrigiu:
+
+- **Opções que o ECharts 6 rejeita**: `decal: 'none'` derrubava o pipeline de estilo e `grid.containLabel` exige um módulo legado; o teste do adaptador desenha cada tipo com o motor real (renderer SVG no jsdom) e reprova qualquer aviso.
+- **Teclado lento com séries longas**: com 10 000 pontos, cada tecla custava ~250 ms porque o ponteiro do eixo enfatizava todas as séries (`triggerEmphasis` precisa ficar no eixo) e ocultar série ou dar zoom reenviava os 30 000 valores ao motor. Agora a visão (legenda, zoom) é enviada sozinha, linhas usam amostragem LTTB e o zoom filtra a janela: ~100 ms, e 100 000 pontos desenham em ~0,7 s em vez de ~2,6 s.
+- **Tooltip errado em série amostrada**: `showTip` por índice falha quando o ponto não está na amostra; o tooltip do teclado é posicionado pelo pixel da categoria.
+- **Contagens sem separador**: o texto padrão em inglês lia "2 of 10000" enquanto a mensagem i18n lia "2 of 10,000"; os defaults agora formatam números como as mensagens.
