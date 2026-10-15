@@ -4,7 +4,7 @@ Uma biblioteca de componentes para React e TypeScript, publicada como `@midnight
 
 ## Roadmap e progresso
 
-O roadmap vive no **[GitHub Project](https://github.com/users/DigUu-RL/projects/1)**, e cada feature (F01–F18) é uma [issue com a label `feature`](https://github.com/DigUu-RL/midnight-indigo-ui/issues?q=label%3Afeature). A especificação completa, os critérios de aceite e as dependências de cada feature ficam no corpo da issue.
+O roadmap vive no **[GitHub Project](https://github.com/users/DigUu-RL/projects/1)**, e cada feature (F01–F33) é uma [issue com a label `feature`](https://github.com/DigUu-RL/midnight-indigo-ui/issues?q=label%3Afeature). A especificação completa, os critérios de aceite e as dependências de cada feature ficam no corpo da issue.
 
 | Status | Significado |
 |---|---|

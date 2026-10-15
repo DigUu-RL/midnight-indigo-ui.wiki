@@ -38,6 +38,36 @@ Entregar em incrementos verticais, sempre testáveis pelo consumidor. A primeira
 - O trabalho de acessibilidade, performance e testes começa desde [F01](https://github.com/DigUu-RL/midnight-indigo-ui/issues/2); esta fase fecha critérios transversais, não os inicia.
 - Preparar release alpha/beta e validar a instalação como usuário externo.
 
+## Expansão do catálogo (F19–F33)
+
+Segunda leva de features, definida depois do starter ([F13](https://github.com/DigUu-RL/midnight-indigo-ui/issues/14)) com o [Sneat](https://demos.themeselection.com/sneat-bootstrap-html-admin-template/html/vertical-menu-template/index.html) como referência. Cada feature fica na fase do Project que corresponde ao seu domínio.
+
+| Feature | Fase | Prioridade |
+|---|---|---|
+| [F19 — Biblioteca de ícones (Iconify)](https://github.com/DigUu-RL/midnight-indigo-ui/issues/36) | 1 | P0 |
+| [F20 — Estilos nativos do navegador no tema](https://github.com/DigUu-RL/midnight-indigo-ui/issues/37) | 1 | P0 |
+| [F21 — Formatação rica nas traduções](https://github.com/DigUu-RL/midnight-indigo-ui/issues/38) | 4 | P0 |
+| [F22 — Select customizado e seleção múltipla](https://github.com/DigUu-RL/midnight-indigo-ui/issues/39) | 2 | P0 |
+| [F23 — Botões e grupos de ações](https://github.com/DigUu-RL/midnight-indigo-ui/issues/40) | 2 | P0 |
+| [F24 — Componentes de conteúdo](https://github.com/DigUu-RL/midnight-indigo-ui/issues/41) | 2 | P0 |
+| [F25 — Campos de formulário avançados](https://github.com/DigUu-RL/midnight-indigo-ui/issues/42) | 2 | P0 |
+| [F26 — Wizard e Stepper de formulários](https://github.com/DigUu-RL/midnight-indigo-ui/issues/43) | 2 | P0 |
+| [F27 — Toasts, alertas e overlays de feedback](https://github.com/DigUu-RL/midnight-indigo-ui/issues/44) | 2 | P0 |
+| [F28 — Navegação horizontal e navbar flutuante](https://github.com/DigUu-RL/midnight-indigo-ui/issues/45) | 3 | P0 |
+| [F29 — Navegação complementar](https://github.com/DigUu-RL/midnight-indigo-ui/issues/46) | 3 | P1 |
+| [F30 — Utilitários de layout](https://github.com/DigUu-RL/midnight-indigo-ui/issues/47) | 3 | P1 |
+| [F31 — Editor de texto rico](https://github.com/DigUu-RL/midnight-indigo-ui/issues/48) | 2 | P1 |
+| [F32 — Aplicações de exemplo](https://github.com/DigUu-RL/midnight-indigo-ui/issues/49) | 5 | P1 |
+| [F33 — Páginas modelo do starter](https://github.com/DigUu-RL/midnight-indigo-ui/issues/50) | 5 | P1 |
+
+Ordem de execução: F19, F20 e F21 primeiro; em seguida [F14 — Explorador de componentes e documentação bilíngue](https://github.com/DigUu-RL/midnight-indigo-ui/issues/15), que entrega o explorador e a sua infraestrutura (`CodeBlock`, `CopyButton`, `TableOfContents`); depois as features de componentes (F22 em diante), que dependem da F14.
+
+### Regras para as features de componentes
+
+- Toda feature que publica ou altera componente entrega a sua página no explorador (variações, playground e código do próprio arquivo de exemplo).
+- Toda documentação de consumidor existe em en-us e pt-br com o mesmo conteúdo; a paridade é verificada em CI.
+- Todo slot de ícone aceita ícones Iconify, renderizados offline.
+
 ## Critério para beta pública
 
 - UI, tokens, provider, formulários essenciais e tema publicáveis.
