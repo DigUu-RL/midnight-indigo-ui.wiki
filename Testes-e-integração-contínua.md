@@ -11,15 +11,16 @@ Estratégia de testes do monorepo (F17, [#18](https://github.com/DigUu-RL/midnig
 | Performance em Node | `packages/ui/src/**/*.performance.test.ts(x)` | Vitest (arquivos em série) | Trabalho limitado pela página e não pelos dados (contagens) e orçamentos de tempo do processamento de linhas |
 | Exports e artefato | `packages/ui/test/exports-map.test.ts`, `fixtures/consumer` | Vitest, `node:test`, `tsc` | Lista pública de subpaths, tipos do output compilado, grafo de imports (botão não carrega charts nem dashboard; dashboard não carrega charts), tarball do `pnpm pack` |
 | Pacote | `pnpm check:package` | publint, attw | `exports`, `types` e formato ESM do pacote publicado |
-| Renderização no servidor | `templates/nextjs-starter/test` | `node:test` sobre `next start` | HTML inicial, CSS no `<head>`, streaming, sem duplicação de estilos nem flash; shell do `/dashboard` e cenário pela URL; mesmas chaves em `en-us.json` e `pt-br.json` |
-| E2E do starter | `fixtures/browser/test/starter` | Playwright (Chromium) | Hidratação sem erros, formulário, overlays, navegação, tabela, drawer no celular, dashboard (skip link, teclado, rail, filtros, estados loading/empty/error, drawer, sem rolagem horizontal a 390 px); qualquer erro ou aviso no console reprova o teste |
+| Renderização no servidor | `templates/nextjs-starter/test` | `node:test` sobre `next start` | HTML inicial, CSS no `<head>`, streaming, sem duplicação de estilos nem flash; cada página nos dois idiomas (`<html lang>`, título e `h1` traduzidos, nenhuma chave de mensagem sem tradução, link para a mesma página no outro idioma); redirecionamentos do proxy (`Accept-Language`, cookie, caminho e query mantidos); 404 traduzida e estilizada; shell da visão geral e cenário pela URL; mesmas chaves em `en-us.json` e `pt-br.json` |
+| E2E do starter | `fixtures/browser/test/starter` | Playwright (Chromium) | Cada página nos dois idiomas aberta direto e recarregada (hidratação sem erros) e com axe; navegação no cliente pela sidebar e pelos breadcrumbs; troca de idioma que mantém a página e é lembrada; pedidos (filtros, estado vazio, ordenação, páginas), formulário de cliente (erros do servidor traduzidos, toast, reset), editor de paleta (prévia isolada, contraste, cor inválida, copiar e baixar o `theme.json`), relatórios (gráficos lazy, tabela de dados), 404; visão geral (skip link, teclado, rail, filtros, cenários loading/empty/error, drawer, sem rolagem horizontal a 390 px); galeria de componentes (formulário, overlays, navegação, tabela). Qualquer erro ou aviso no console reprova o teste, salvo os declarados em `expectedConsoleMessages` (o 404 do próprio documento) |
 | Componentes no navegador | `fixtures/browser/test/components` + app de cenários | Playwright (Chromium) | Componentes que o jsdom não exercita, como os gráficos desenhados pelo motor real: teclado, toque, redimensionamento e axe com contraste |
-| Acessibilidade no navegador | `fixtures/browser/test/starter/accessibility.test.ts` | axe-core (WCAG 2.2 A/AA) | Página renderizada e pintada, **contraste incluído**, também com overlays abertos e no celular |
-| Regressão visual | `fixtures/browser/test/visual` | Playwright `toHaveScreenshot` | Cada seção do starter (tokens, tipografia, componentes, formulário, overlays, navegação, dados) e estados após interação; o dashboard em desktop, rail, erro e celular (canvas do gráfico mascarado) |
+| Acessibilidade no navegador | `fixtures/browser/test/starter` (`accessibility`, `pages`, `dashboard`, `appearance`, `reports`) | axe-core (WCAG 2.2 A/AA) | Página renderizada e pintada, **contraste incluído**: cada página da aplicação nos dois idiomas, a 404, a galeria com overlays abertos e no celular |
+| Regressão visual | `fixtures/browser/test/visual` | Playwright `toHaveScreenshot` | Cada seção da galeria de componentes (tokens, tipografia, componentes, formulário, overlays, navegação, dados) e estados após interação; a visão geral em desktop, rail, erro e celular; pedidos, relatórios, formulário de cliente (com erros), editor de paleta e a 404 em português (canvas dos gráficos mascarados) |
 | Performance no navegador | `fixtures/browser/test/performance` + app de cenários (`fixtures/browser/src`) | Playwright, Event Timing API | Latência de interação (como o INP) e tempo de renderização com grandes volumes, no build de produção |
 | Recursos no unmount | `packages/ui/test/unmount-cleanup.test.tsx` | Vitest, jsdom, `test/resource-tracker.ts` | Montar, abrir, focar e desmontar dezenas de componentes (formulário, tabela, gráficos, toasts, overlays, dashboard) devolve todo listener de `window`/`document`, listener de media query, observer (`Resize`/`Intersection`/`Mutation`), interval e frame de animação |
 | Bundle budgets | `scripts/check-bundle-size.ts` + `bundle-budgets.json` | Vite (rolldown), zlib | JS inicial e sob demanda (gzip e brotli) de cada entrada pública e de cada rota do starter abaixo do orçamento; o motor de gráficos nunca no JS inicial |
 | Licenças | `scripts/check-licenses.ts` | `pnpm licenses` | Dependências de produção do que distribuímos com licença permissiva |
+| Starter gerado | `templates/nextjs-starter/scripts/check-generated-starter.ts` (`pnpm check:starter`) e `test/create-starter.test.ts` | pnpm, `next build`/`next start` | Uma cópia gerada fora do monorepo (`pnpm create:starter --pack`) instala, faz o build e serve cada página nos dois idiomas; a cópia não tem arquivos do repositório nem versões `workspace:`/`catalog:`, e o tsconfig não estende o do monorepo. Um teste do starter também reprova imports fora dos subpaths públicos |
 
 Os testes exercitam comportamento real; snapshots ficam restritos às regras de CSS dos estados e às imagens da regressão visual, que mudam só por intenção.
 
@@ -33,6 +34,8 @@ Os testes exercitam comportamento real; snapshots ficam restritos às regras de 
 | `pnpm test:browser` | E2E, acessibilidade e visual do starter e componentes no navegador; depois performance no navegador, sozinha |
 | `pnpm check:licenses` | Audit de licenças |
 | `pnpm check:bundle` | Bundle budgets (exige `pnpm build`); `node scripts/check-bundle-size.ts --update` regrava baselines e orçamentos |
+| `pnpm create:starter <pasta> [--pack]` | Gera uma cópia independente do starter (`--pack`: com o tarball do build local) |
+| `pnpm check:starter` | Gera, instala (precisa do registry), faz o build e serve uma cópia do starter (exige o build da biblioteca) |
 | `pnpm check` | Gate completo do job `check`: build, typecheck, lint, format, testes, performance em Node, publint/attw, limpeza de `src/`, licenças, bundle budgets |
 
 No pacote do navegador (`pnpm --filter @midnight-indigo/browser-tests run <script>`): `test:e2e`, `test:visual`, `test:visual:update` e `test:performance`. Na primeira vez, instale o Chromium: `pnpm --filter @midnight-indigo/browser-tests exec playwright install chromium`.
@@ -42,6 +45,7 @@ No pacote do navegador (`pnpm --filter @midnight-indigo/browser-tests run <scrip
 `.github/workflows/ci.yml` roda em todo PR e em `main`:
 
 - **check** (Ubuntu com Node 22 e 24, Windows com Node 24): `pnpm build`, `typecheck`, `lint`, `format:check`, `test`, `test:performance`, `check:package`, `check:source`, `check:licenses`, `check:bundle` (a tabela de tamanhos vai para o resumo do job) e a verificação de que nenhum arquivo gerado ficou fora do `.gitignore`.
+- **generated starter** (Ubuntu, Node 24): build da biblioteca e `pnpm check:starter`.
 - **browser** (Ubuntu, Chromium): build, E2E, visual e performance no navegador. O relatório do Playwright (traces das falhas, diffs visuais e medições) é publicado como artefato `playwright-report` mesmo quando tudo passa.
 
 ## Reproduzir uma falha localmente
@@ -56,6 +60,7 @@ No pacote do navegador (`pnpm --filter @midnight-indigo/browser-tests run <scrip
 | Performance no navegador | `pnpm build` e `pnpm --filter @midnight-indigo/browser-tests run test:performance`. As medições aparecem nas anotações de cada teste no relatório HTML |
 | `check:licenses` | `pnpm check:licenses` lista pacote, versão e licença fora da lista permitida |
 | `check:package` | `pnpm build && pnpm check:package` |
+| generated starter | `pnpm --filter @midnight-indigo/ui run build && pnpm check:starter`; a saída mostra cada página pedida, com status e idioma. Para inspecionar a cópia: `pnpm create:starter ../aurora --pack`, `cd ../aurora`, `pnpm install`, `pnpm dev` |
 | `check:bundle` | `pnpm build && pnpm check:bundle`. A saída diz qual entrada passou do orçamento e quanto; crescimento intencional: `--update` e explicação no PR (ver [Bundle budgets](#bundle-budgets)) |
 
 Os servidores (`next start` na porta 3100 e `vite preview` na 4173) são iniciados pelo Playwright; fora do CI, um servidor já aberto nessas portas é reutilizado.
@@ -69,7 +74,7 @@ Depois de uma mudança visual **intencional**:
 1. Local (seu sistema): `pnpm build` e `pnpm --filter @midnight-indigo/browser-tests run test:visual:update`; revise as imagens no diff do commit.
 2. Linux: adicione o label `update-visual-baselines` ao PR (ou, para uma branch sem PR, *Actions → Update visual baselines → Run workflow*). O workflow regenera e faz commit das imagens de Linux na branch e remove o label; revise o commit e rode o CI de novo (commits feitos pelo workflow não disparam outros workflows).
 
-Cada seção do starter tem a própria imagem, para que uma diferença aponte o componente que mudou.
+Cada seção da galeria de componentes (`/gallery`) tem a própria imagem, para que uma diferença aponte o componente que mudou; as páginas da aplicação têm uma imagem cada (`visual/pages.test.ts`, `visual/dashboard.test.ts`).
 
 ## Performance
 
@@ -104,11 +109,11 @@ Limites documentados: `DataTable` no cliente até ~10 000 linhas (acima, `proces
 `pnpm check:bundle` (F16, [#17](https://github.com/DigUu-RL/midnight-indigo-ui/issues/17)) mede o que uma aplicação baixa, comprimido como é servido (gzip nível 9 e brotli), e compara o gzip com `bundle-budgets.json`:
 
 - **Cada entrada pública do pacote** é empacotada a partir do output compilado pelo Vite, como numa aplicação, com tudo o que exporta mantido. As peer dependencies (React, MUI, Emotion, i18next, ...) ficam de fora: são medidas com o starter. O ECharts entra, porque é o pacote que decide quais módulos dele carrega. JS inicial = chunk da entrada e o que ele importa; sob demanda = chunks de `import()`.
-- **Cada rota do starter** (`/` e `/dashboard`) é servida por `next start`; o JS inicial são os scripts do HTML (Next, React, MUI e biblioteca incluídos). O motor de gráficos é medido à parte, como chunk sob demanda, e reprova se aparecer num script inicial.
+- **Cada página do starter** (as cinco da aplicação em `/en-us` — o outro idioma carrega os mesmos scripts — e `/gallery`) é servida por `next start`; o JS inicial são os scripts do HTML (Next, React, MUI e biblioteca incluídos). O motor de gráficos é medido à parte, como chunk sob demanda, e reprova se aparecer num script inicial.
 
 Orçamento = baseline medida + 10%, arredondado para 256 bytes. Reprova também quem não tem orçamento (subpath novo) ou orçamento sem medição (subpath removido). A tabela vai para o stdout e para o resumo do job no GitHub.
 
-Baseline (14/10/2026, gzip / brotli):
+Baseline (14/10/2026, gzip / brotli). No F13, as rotas do starter mudaram: a antiga `/dashboard` virou a home `/en-us` (+4 kB: o shell com as páginas, os links de idioma e as abas de cenário), e a antiga `/` virou `/gallery` (+2,5 kB):
 
 | Entrada | JS inicial | Sob demanda |
 | --- | --- | --- |
@@ -118,11 +123,17 @@ Baseline (14/10/2026, gzip / brotli):
 | `/feedback` · `/layout` · `/navigation` · `/data-display` | 12,2 · 3,5 · 11,1 · 13,5 kB | — |
 | `/charts` | 19,0 / 17,1 kB | 203,5 / 171,3 kB (motor) |
 | `/i18n` · `/dashboard` | 6,6 · 11,5 kB | — |
-| starter `/` · `/dashboard` | 305,1 / 264,9 kB · 287,6 / 249,9 kB | motor 207,1 / 174,8 kB |
+| starter `/en-us` (visão geral) · `/en-us/orders` · `/en-us/reports` (F13) | 291,6 / 254,7 kB · 279,9 / 244,2 kB · 285,1 / 249,1 kB | motor 207,1 / 174,8 kB |
+| starter `/en-us/customers/new` · `/en-us/settings/appearance` · `/gallery` (F13) | 279,1 / 243,4 kB · 276,1 / 240,8 kB · 307,6 / 268,7 kB | — |
 
 Crescimento intencional: `node scripts/check-bundle-size.ts --update` regrava baselines e orçamentos, e o PR explica o porquê; o diff de `bundle-budgets.json` é a revisão.
 
 ## O que os testes do navegador já encontraram
+
+Na entrega do F13, os testes do starter encontraram e o PR corrigiu:
+
+- **404 renderizada só no cliente**: com o root layout em `app/[locale]`, um `notFound()` numa página dinâmica caía no caminho de recuperação de erro do Next 16 (`<html id="__next_error__">` vazio e a página desenhada depois da hidratação, sem estilos no primeiro paint). A 404 agora é `app/global-not-found.tsx`, um documento completo com providers, shell e textos no idioma do caminho.
+- **Prefetch trocando o idioma**: o proxy gravava o cookie de idioma a cada página visitada, e o `next/link` faz prefetch do link do outro idioma assim que ele aparece; o Next tira os cabeçalhos de prefetch antes do proxy, então não dá para distingui-los. O cookie passou a ser gravado só no clique de um link de idioma.
 
 Na entrega do F17, a suíte de navegador encontrou e o PR corrigiu:
 

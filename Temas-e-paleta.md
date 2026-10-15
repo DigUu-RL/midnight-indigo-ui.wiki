@@ -108,7 +108,7 @@ Implementado no F03:
 
 - `parseUiThemeConfig(json)` aceita o objeto ou o texto JSON. Ele lança `UiThemeConfigError` listando **todos** os problemas, cada um com o caminho (`palette.official.main: invalid color "pink" ...`): cor inválida, intenção ou campo desconhecido, tipo errado ou JSON malformado.
 - Intenções ou campos omitidos usam os defaults. Uma intenção sem `main` usa o `main` padrão dela.
-- Contraste insuficiente gera warning, não erro. O starter carrega `src/theme.json` como exemplo.
+- Contraste insuficiente gera warning, não erro. O starter carrega `src/theme.json` como exemplo, e sua página **Aparência** (`/en-us/settings/appearance`, F13) edita a cor principal de cada intenção, mostra a prévia dos componentes (o tema de `createThemeStylesheet(theme, '.palette-preview')` só naquele painel), audita o contraste com `auditContrast` (textos traduzidos, não os avisos em inglês de `theme.warnings`) e exporta o `theme.json` para colar em `src/theme.json`. A paleta da aplicação continua decidida no build, renderizada no servidor e sem flash.
 
 ## 6. Estados
 
