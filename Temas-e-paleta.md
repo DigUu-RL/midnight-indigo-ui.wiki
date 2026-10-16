@@ -133,7 +133,7 @@ Tipografia, ícones e movimento implementados no F04 (#5). **Fonte da verdade:**
 | `code` | 0.875rem / 1.5 / 400 (mono) | Código e identificadores |
 
 - Tamanhos em `rem` e alturas de linha sem unidade: acompanham zoom e o tamanho de texto do navegador.
-- Ícones: `Icon` exige `label` (funcional) ou `decorative`; tamanhos `iconSize` `small`/`medium`/`large` ou `1em`; cor `currentColor`.
+- Ícones: `Icon` exige `label` (funcional) ou `decorative`; tamanhos `iconSize` `small`/`medium`/`large` ou `1em`; cor `currentColor`. Desde o F19, `IconifyIcon` (`@midnight-indigo/ui/icons`) segue a mesma regra para os ícones do Iconify, com a altura do `size` e a proporção do ícone; os glifos internos são do Tabler.
 - Movimento: durações viram `0ms` em CSS sob reduced motion; o `UiProvider` zera as transições do MUI e desliga o ripple; `usePrefersReducedMotion()` para animações em JavaScript.
 
 Requisitos originais:

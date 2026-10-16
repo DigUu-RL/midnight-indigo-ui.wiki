@@ -19,7 +19,8 @@ Estratégia de testes do monorepo (F17, [#18](https://github.com/DigUu-RL/midnig
 | Performance no navegador | `fixtures/browser/test/performance` + app de cenários (`fixtures/browser/src`) | Playwright, Event Timing API | Latência de interação (como o INP) e tempo de renderização com grandes volumes, no build de produção |
 | Recursos no unmount | `packages/ui/test/unmount-cleanup.test.tsx` | Vitest, jsdom, `test/resource-tracker.ts` | Montar, abrir, focar e desmontar dezenas de componentes (formulário, tabela, gráficos, toasts, overlays, dashboard) devolve todo listener de `window`/`document`, listener de media query, observer (`Resize`/`Intersection`/`Mutation`), interval e frame de animação |
 | Bundle budgets | `scripts/check-bundle-size.ts` + `bundle-budgets.json` | Vite (rolldown), zlib | JS inicial e sob demanda (gzip e brotli) de cada entrada pública e de cada rota do starter abaixo do orçamento; o motor de gráficos nunca no JS inicial |
-| Licenças | `scripts/check-licenses.ts` | `pnpm licenses` | Dependências de produção do que distribuímos com licença permissiva |
+| Licenças | `scripts/check-licenses.ts`, regras em `scripts/license-policy.ts` (testadas em `license-policy.test.ts`) | `pnpm licenses` | Dependências de produção do que distribuímos com licença permissiva; os sets `@iconify-json/*` aceitam também CC0-1.0, Unlicense, OFL-1.1 e CC-BY-4.0, e um set GPL ou CC-BY-SA reprova (F19) |
+| Ícones | `packages/ui/src/icons`, `src/shared/glyphs`, `templates/nextjs-starter/test/icon-browser.test.ts` | Vitest, `node:test` | Renderização no servidor sem requisição, tipo que exige `label` ou `decorative`, aliases e transformações, ids únicos, slots (Button, IconButton, Alert, Toast, Chip, Tabs, prefixo de campo); glifos iguais ao Tabler instalado; cada set listado é dependência e está nos `ICON-NOTICES`; busca, filtros, detalhe e atribuição servidos pelo build |
 | Starter gerado | `templates/nextjs-starter/scripts/check-generated-starter.ts` (`pnpm check:starter`) e `test/create-starter.test.ts` | pnpm, `next build`/`next start` | Uma cópia gerada fora do monorepo (`pnpm create:starter --pack`) instala, faz o build e serve cada página nos dois idiomas; a cópia não tem arquivos do repositório nem versões `workspace:`/`catalog:`, e o tsconfig não estende o do monorepo. Um teste do starter também reprova imports fora dos subpaths públicos |
 
 Os testes exercitam comportamento real; snapshots ficam restritos às regras de CSS dos estados e às imagens da regressão visual, que mudam só por intenção.
@@ -33,6 +34,7 @@ Os testes exercitam comportamento real; snapshots ficam restritos às regras de 
 | `pnpm test:performance` | Suíte de performance em Node (`packages/ui`) |
 | `pnpm test:browser` | E2E, acessibilidade e visual do starter e componentes no navegador; depois performance no navegador, sozinha |
 | `pnpm check:licenses` | Audit de licenças |
+| `pnpm update:icon-sets` | Regenera os sets de ícones do starter (dependências, `src/icons/icon-sets.ts`, `ICON-NOTICES*.md`) a partir dos metadados do Iconify; depois, `pnpm install` |
 | `pnpm check:bundle` | Bundle budgets (exige `pnpm build`); `node scripts/check-bundle-size.ts --update` regrava baselines e orçamentos |
 | `pnpm create:starter <pasta> [--pack]` | Gera uma cópia independente do starter (`--pack`: com o tarball do build local) |
 | `pnpm check:starter` | Gera, instala (precisa do registry), faz o build e serve uma cópia do starter (exige o build da biblioteca) |
@@ -109,7 +111,8 @@ Limites documentados: `DataTable` no cliente até ~10 000 linhas (acima, `proces
 `pnpm check:bundle` (F16, [#17](https://github.com/DigUu-RL/midnight-indigo-ui/issues/17)) mede o que uma aplicação baixa, comprimido como é servido (gzip nível 9 e brotli), e compara o gzip com `bundle-budgets.json`:
 
 - **Cada entrada pública do pacote** é empacotada a partir do output compilado pelo Vite, como numa aplicação, com tudo o que exporta mantido. As peer dependencies (React, MUI, Emotion, i18next, ...) ficam de fora: são medidas com o starter. O ECharts entra, porque é o pacote que decide quais módulos dele carrega. JS inicial = chunk da entrada e o que ele importa; sob demanda = chunks de `import()`.
-- **Cada página do starter** (as cinco da aplicação em `/en-us` — o outro idioma carrega os mesmos scripts — e `/gallery`) é servida por `next start`; o JS inicial são os scripts do HTML (Next, React, MUI e biblioteca incluídos). O motor de gráficos é medido à parte, como chunk sob demanda, e reprova se aparecer num script inicial.
+- **Um ícone importado** (F19): `IconifyIcon` com um ícone de um módulo que exporta três, empacotado com tree-shaking; reprova se os dados dos outros dois chegarem ao bundle.
+- **Cada página do starter** (as seis da aplicação em `/en-us`, ícones incluídos desde o F19 — o outro idioma carrega os mesmos scripts — e `/gallery`) é servida por `next start`; o JS inicial são os scripts do HTML (Next, React, MUI e biblioteca incluídos). O motor de gráficos é medido à parte, como chunk sob demanda, e reprova se aparecer num script inicial.
 
 Orçamento = baseline medida + 10%, arredondado para 256 bytes. Reprova também quem não tem orçamento (subpath novo) ou orçamento sem medição (subpath removido). A tabela vai para o stdout e para o resumo do job no GitHub.
 
@@ -125,6 +128,8 @@ Baseline (14/10/2026, gzip / brotli). No F13, as rotas do starter mudaram: a ant
 | `/i18n` · `/dashboard` | 6,6 · 11,5 kB | — |
 | starter `/en-us` (visão geral) · `/en-us/orders` · `/en-us/reports` (F13) | 291,6 / 254,7 kB · 279,9 / 244,2 kB · 285,1 / 249,1 kB | motor 207,1 / 174,8 kB |
 | starter `/en-us/customers/new` · `/en-us/settings/appearance` · `/gallery` (F13) | 279,1 / 243,4 kB · 276,1 / 240,8 kB · 307,6 / 268,7 kB | — |
+
+No F19 (15/10/2026), os glifos do Tabler somaram ~0,8 kB gzip a cada entrada que desenha glifos (raiz 27,0 → 27,8 kB) e ~2 kB a cada rota do starter (com o item **Icons** na sidebar). Entradas novas: `/icons` 4,1 / 3,7 kB; um ícone importado 4,1 / 3,6 kB (renderizador, registro e só os dados desse ícone); starter `/en-us/icons` 277,3 / 241,9 kB.
 
 Crescimento intencional: `node scripts/check-bundle-size.ts --update` regrava baselines e orçamentos, e o PR explica o porquê; o diff de `bundle-budgets.json` é a revisão.
 
