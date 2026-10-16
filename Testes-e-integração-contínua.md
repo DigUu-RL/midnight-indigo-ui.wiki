@@ -16,6 +16,7 @@ Estratégia de testes do monorepo (F17, [#18](https://github.com/DigUu-RL/midnig
 | Componentes no navegador | `fixtures/browser/test/components` + app de cenários | Playwright (Chromium) | Componentes que o jsdom não exercita, como os gráficos desenhados pelo motor real: teclado, toque, redimensionamento e axe com contraste |
 | Acessibilidade no navegador | `fixtures/browser/test/starter` (`accessibility`, `pages`, `dashboard`, `appearance`, `reports`) | axe-core (WCAG 2.2 A/AA) | Página renderizada e pintada, **contraste incluído**: cada página da aplicação nos dois idiomas, a 404, a galeria com overlays abertos e no celular |
 | Regressão visual | `fixtures/browser/test/visual` | Playwright `toHaveScreenshot` | Cada seção da galeria de componentes (tokens, tipografia, componentes, formulário, overlays, navegação, dados) e estados após interação; a visão geral em desktop, rail, erro e celular; pedidos, relatórios, formulário de cliente (com erros), editor de paleta e a 404 em português (canvas dos gráficos mascarados) |
+| Estilos nativos | `fixtures/browser/test/native` + cenário `?scenario=native` | Playwright em Chromium (canal `chromium`, com barras de rolagem), Firefox e WebKit (projetos `native-*`) | Screenshots da página, de um contêiner rolável, dos controles nativos e da seleção com foco; autofill real no Chromium (`Autofill.trigger` do DevTools) com o interior dos campos idêntico antes e depois; axe com contraste; `forced-colors` emulado; `?baseline=false` sem estilo global. Firefox headless esconde e WebKit sobrepõe as barras: lá valem o `scrollbar-color` computado e os pseudo-elementos interpretados (F20) |
 | Performance no navegador | `fixtures/browser/test/performance` + app de cenários (`fixtures/browser/src`) | Playwright, Event Timing API | Latência de interação (como o INP) e tempo de renderização com grandes volumes, no build de produção |
 | Recursos no unmount | `packages/ui/test/unmount-cleanup.test.tsx` | Vitest, jsdom, `test/resource-tracker.ts` | Montar, abrir, focar e desmontar dezenas de componentes (formulário, tabela, gráficos, toasts, overlays, dashboard) devolve todo listener de `window`/`document`, listener de media query, observer (`Resize`/`Intersection`/`Mutation`), interval e frame de animação |
 | Bundle budgets | `scripts/check-bundle-size.ts` + `bundle-budgets.json` | Vite (rolldown), zlib | JS inicial e sob demanda (gzip e brotli) de cada entrada pública e de cada rota do starter abaixo do orçamento; o motor de gráficos nunca no JS inicial |
@@ -40,7 +41,7 @@ Os testes exercitam comportamento real; snapshots ficam restritos às regras de 
 | `pnpm check:starter` | Gera, instala (precisa do registry), faz o build e serve uma cópia do starter (exige o build da biblioteca) |
 | `pnpm check` | Gate completo do job `check`: build, typecheck, lint, format, testes, performance em Node, publint/attw, limpeza de `src/`, licenças, bundle budgets |
 
-No pacote do navegador (`pnpm --filter @midnight-indigo/browser-tests run <script>`): `test:e2e`, `test:visual`, `test:visual:update` e `test:performance`. Na primeira vez, instale o Chromium: `pnpm --filter @midnight-indigo/browser-tests exec playwright install chromium`.
+No pacote do navegador (`pnpm --filter @midnight-indigo/browser-tests run <script>`): `test:e2e`, `test:visual` (projetos `visual` e `native-*`), `test:visual:update` e `test:performance`. Na primeira vez, instale os navegadores: `pnpm --filter @midnight-indigo/browser-tests exec playwright install chromium firefox webkit`.
 
 ## CI
 
@@ -48,7 +49,7 @@ No pacote do navegador (`pnpm --filter @midnight-indigo/browser-tests run <scrip
 
 - **check** (Ubuntu com Node 22 e 24, Windows com Node 24): `pnpm build`, `typecheck`, `lint`, `format:check`, `test`, `test:performance`, `check:package`, `check:source`, `check:licenses`, `check:bundle` (a tabela de tamanhos vai para o resumo do job) e a verificação de que nenhum arquivo gerado ficou fora do `.gitignore`.
 - **generated starter** (Ubuntu, Node 24): build da biblioteca e `pnpm check:starter`.
-- **browser** (Ubuntu, Chromium): build, E2E, visual e performance no navegador. O relatório do Playwright (traces das falhas, diffs visuais e medições) é publicado como artefato `playwright-report` mesmo quando tudo passa.
+- **browser** (Ubuntu; Chromium, e Firefox e WebKit para os estilos nativos): build, E2E, visual e performance no navegador. O relatório do Playwright (traces das falhas, diffs visuais e medições) é publicado como artefato `playwright-report` mesmo quando tudo passa.
 
 ## Reproduzir uma falha localmente
 
@@ -130,6 +131,8 @@ Baseline (14/10/2026, gzip / brotli). No F13, as rotas do starter mudaram: a ant
 | starter `/en-us/customers/new` · `/en-us/settings/appearance` · `/gallery` (F13) | 279,1 / 243,4 kB · 276,1 / 240,8 kB · 307,6 / 268,7 kB | — |
 
 No F19 (15/10/2026), os glifos do Tabler somaram ~0,8 kB gzip a cada entrada que desenha glifos (raiz 27,0 → 27,8 kB) e ~2 kB a cada rota do starter (com o item **Icons** na sidebar). Entradas novas: `/icons` 4,1 / 3,7 kB; um ícone importado 4,1 / 3,6 kB (renderizador, registro e só os dados desse ícone); starter `/en-us/icons` 277,3 / 241,9 kB.
+
+No F20 (16/10/2026), a baseline de estilos nativos (`GlobalStyles` e as regras) somou ~0,8 kB gzip a `/theme` (5,6 → 6,4 kB) e ~0,7 kB à raiz (27,8 → 28,5 kB); `scrollbarStyles` e `autofillStyles` ~0,4 kB a cada entrada com contêiner rolável ou campo (`/forms`, `/feedback`, `/navigation`, `/data-display`, `/charts`, `/dashboard`) e ~0,9 kB a cada rota do starter.
 
 Crescimento intencional: `node scripts/check-bundle-size.ts --update` regrava baselines e orçamentos, e o PR explica o porquê; o diff de `bundle-budgets.json` é a revisão.
 

@@ -144,7 +144,16 @@ Requisitos originais:
 - Elevações e sombras calibradas para o fundo escuro; bordas não devem ser substituídas por sombras quando forem necessárias para perceber o limite do controle.
 - Motion tokens com alternativa de movimento reduzido.
 
-## 8. Verificações obrigatórias
+## 8. Estilos nativos do navegador
+
+Implementado no F20 (#37). **Fonte da verdade:** [`packages/ui/docs/native-styles.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/native-styles.md) ([pt-BR](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/native-styles.pt-BR.md)).
+
+- Com `baseline` (padrão), o `UiProvider` estiliza com os tokens o que o navegador desenha sozinho: esquema de cor, barras de rolagem (`border.strong` sobre `surface.canvas`), seleção (`accent.selection`/`accent.onSelection`), cursor de texto (`focus.ring`), `accent-color` (`intent.official.main`), autofill, foco de elementos nativos, placeholder (`text.muted`), links e elementos de texto.
+- Regras de elemento em `:where()`: qualquer classe vence; nada redefine margens ou tipografia do conteúdo. `baseline={false}` não aplica nenhum estilo global.
+- `scrollbarStyles` dá as mesmas barras a contêineres internos e já está em Table, Tabs, TabNavigation, Sidebar, Combobox, Dialog, Drawer, Menu, ContextMenu e Popover; `autofillStyles(fundo, texto)` mantém as cores de um campo próprio.
+- Alto contraste (`forced-colors`): cores de sistema para barras, seleção, foco e `mark`.
+
+## 9. Verificações obrigatórias
 
 - Contraste WCAG aplicável medido nas cores compostas realmente renderizadas.
 - Texto sobre botões, chips e alerts em cada intenção/variante.
