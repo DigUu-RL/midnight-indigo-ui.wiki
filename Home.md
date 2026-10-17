@@ -37,7 +37,7 @@ O roadmap vive no **[GitHub Project](https://github.com/users/DigUu-RL/projects/
 
 1. **Dark-only:** o tema oficial é exclusivamente escuro; não haverá tema claro oficial nem lógica de alternância claro/escuro.
 2. **Marca:** a cor `official.main` usa `#FF6AC1`, a cor de keyword do Midnight Indigo. A paleta pode ser personalizada por projetos consumidores.
-3. **Intenções semânticas:** `official`, `default`, `success`, `warning`, `error` e `info` são intenções consistentes, não cores isoladas escolhidas por componente.
+3. **Intenções semânticas:** `official`, `brand`, `default`, `success`, `warning`, `error` e `info` são intenções consistentes, não cores isoladas escolhidas por componente.
 4. **API própria:** MUI é a base comportamental para componentes complexos, mas a API pública e a identidade visual pertencem ao projeto.
 5. **React + TypeScript:** o uso pretendido é React com TypeScript; tipos são parte da experiência pública.
 6. **Acessibilidade por padrão:** foco, teclado, nomes acessíveis, contraste e redução de movimento são requisitos de qualidade, não extras.

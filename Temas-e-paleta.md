@@ -15,8 +15,9 @@ Implementados no F02 (#3) em `@midnight-indigo/ui/tokens`. **Fonte da verdade:**
 | `surface.overlay` | `#110C22` | Menus, popovers, tooltips e dialogs |
 | `border.default` | `#352A5E` | Borda padrão indigo (decorativa: 1.6:1) |
 | `border.strong` | `#6E62A3` | Limite de inputs e controles (≥ 3:1 em toda superfície) |
-| `focus.ring` | `#B7A8FF` | Indicador de foco (≥ 3:1 em toda superfície) |
+| `focus.ring` | `#FF6AC1` | Indicador de foco, o rosa oficial desde o F35 (≥ 3:1 em toda superfície) |
 | `intent.official.main` | `#FF6AC1` | Rosa oficial das keywords do Midnight Indigo |
+| `intent.brand.main` | `#5E48D6` | Indigo de seleção, item ativo e navegação (F35); hover fixado em `#664FDE` |
 | `intent.default.main` | `#9290A8` (provisório) | Cinza neutro |
 | `intent.success.main` | `#36C995` (provisório) | Sucesso |
 | `intent.warning.main` | `#F2B84B` (provisório) | Atenção |
@@ -45,7 +46,8 @@ Cada intenção terá pelo menos valores de `main`, `light`, `dark`, `contrastTe
 
 Intenções públicas:
 
-- `official`: marca, ação principal e destaque;
+- `official`: ação principal e foco (no máximo um botão sólido rosa por tela);
+- `brand`: indigo de seleção, item ativo e navegação (F35);
 - `default`: neutro cinza;
 - `success`: confirmação;
 - `warning`: atenção;
@@ -53,6 +55,13 @@ Intenções públicas:
 - `info`: informação.
 
 A intenção deve ser independente da aparência: `intent="official"` com `variant="outline"` ainda significa marca, mas não usa um preenchimento sólido.
+
+**Regra rosa × indigo (F35, #56).** **Fonte da verdade:** [`palette.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/palette.md#pink--indigo) ([pt-BR](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/palette.pt-BR.md#rosa--indigo)).
+
+- `official` (rosa) fica com a ação principal e o foco: `focus.ring` = `#FF6AC1`, 2 px, offset 2 px, em `:focus-visible`.
+- `brand` (indigo `#5E48D6` = `color.indigo.500`) marca checkbox/radio/switch marcados, `accent-color` nativo, chip selecionado (qualquer que seja o `intent` dele), página atual da paginação, aba ativa, item ativo da sidebar (barra em `brand.text`, 4.14:1 sobre `state.selected`), indicador do carrossel e o check do combobox. `accent.selection` deriva de `brand.containerPressed`.
+- O hover derivado do `brand` sólido daria 4.13:1 ao rótulo claro, então o tema oficial fixa `brand.hover` em `#664FDE` (4.96:1). `createUiTheme` mantém os campos fixados enquanto o `main` configurado é o padrão e os deriva de novo quando ele muda.
+- Links continuam em `official.text`.
 
 ## 4. API de configuração
 
@@ -160,7 +169,7 @@ Requisitos originais:
 
 Implementado no F20 (#37). **Fonte da verdade:** [`packages/ui/docs/native-styles.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/native-styles.md) ([pt-BR](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/native-styles.pt-BR.md)).
 
-- Com `baseline` (padrão), o `UiProvider` estiliza com os tokens o que o navegador desenha sozinho: esquema de cor, barras de rolagem (`border.strong` sobre `surface.canvas`), seleção (`accent.selection`/`accent.onSelection`), cursor de texto (`focus.ring`), `accent-color` (`intent.official.main`), autofill, foco de elementos nativos, placeholder (`text.muted`), links e elementos de texto.
+- Com `baseline` (padrão), o `UiProvider` estiliza com os tokens o que o navegador desenha sozinho: esquema de cor, barras de rolagem (`border.strong` sobre `surface.canvas`), seleção (`accent.selection`/`accent.onSelection`), cursor de texto (`focus.ring`), `accent-color` (`intent.brand.main` desde o F35), autofill, foco de elementos nativos, placeholder (`text.muted`), links e elementos de texto.
 - Regras de elemento em `:where()`: qualquer classe vence; nada redefine margens ou tipografia do conteúdo. `baseline={false}` não aplica nenhum estilo global.
 - `scrollbarStyles` dá as mesmas barras a contêineres internos e já está em Table, Tabs, TabNavigation, Sidebar, Combobox, Dialog, Drawer, Menu, ContextMenu e Popover; `autofillStyles(fundo, texto)` mantém as cores de um campo próprio.
 - Alto contraste (`forced-colors`): cores de sistema para barras, seleção, foco e `mark`.
