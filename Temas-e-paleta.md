@@ -153,21 +153,25 @@ Implementado no F05 (#6): `intent` e `variant` (`solid`, `soft`, `outline`, `gho
 
 ## 7. Tipografia, espaço e forma
 
-Tipografia, ícones e movimento implementados no F04 (#5). **Fonte da verdade:** [`packages/ui/docs/foundations.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/foundations.md) (uso, fonte e licença, zoom/truncamento, regra de ícones, reduced motion) e a tabela gerada em [`tokens.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/tokens.md#typography).
+Tipografia, ícones e movimento implementados no F04 (#5); escala v2 (Geist / Geist Mono) no F38 (#59). **Fonte da verdade:** [`packages/ui/docs/en-us/foundations.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/en-us/foundations.md) (uso, fontes e licença, números, quebra de linha, zoom/truncamento, regra de ícones, reduced motion) e a tabela gerada em [`tokens.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/en-us/tokens.md#typography).
 
-| Papel | Tamanho / altura de linha / peso | Uso |
+| Papel | Tamanho (px) / altura de linha / peso | Uso |
 |---|---|---|
-| `display` | 2.25rem / 1.2 / 700 | Números-chave e títulos de destaque |
-| `headingLarge` | 1.75rem / 1.25 / 600 | Título da página (`h1`) |
-| `headingMedium` | 1.375rem / 1.3 / 600 | Título de seção (`h2`) |
-| `headingSmall` | 1.125rem / 1.4 / 600 | Título de card, painel e dialog (`h3`) |
-| `body` | 1rem / 1.5 / 400 | Texto padrão (aplicado ao `body` pelo provider) |
-| `bodySmall` | 0.875rem / 1.5 / 400 | Células de tabela, texto auxiliar |
-| `label` | 0.875rem / 1.4 / 500 | Botões, labels, tabs, menus |
-| `caption` | 0.75rem / 1.4 / 400 | Datas, notas, anotações |
-| `code` | 0.875rem / 1.5 / 400 (mono) | Código e identificadores |
+| `display` | 2.5rem (40) / 1.2 / 700, -0.02em | Números-chave e títulos de destaque |
+| `headingLarge` | 2rem (32) / 1.25 / 700 | Título da página (`h1`) |
+| `headingMedium` | 1.5rem (24) / 1.3 / 700 | Título de seção (`h2`) |
+| `headingSmall` | 1.125rem (18) / 1.4 / 600 | Título de card, painel e dialog (`h3`) |
+| `body` | 0.9375rem (15) / 1.6 / 400 | Texto padrão (aplicado ao `body` pelo provider) |
+| `bodySmall` | 0.8125rem (13) / 1.5 / 400 | Células de tabela, texto auxiliar |
+| `label` | 0.8125rem (13) / 1.4 / 500 | Botões, labels, tabs, menus |
+| `caption` | 0.75rem (12) / 1.4 / 400 | Datas, notas, anotações |
+| `overline` | 0.6875rem (11) / 1.4 / 600, caixa alta, 0.09em | Sobretítulo e rótulo de grupo da navegação |
+| `code` | 0.8125rem (13) / 1.5 / 500 (Geist Mono) | Código e identificadores |
 
 - Tamanhos em `rem` e alturas de linha sem unidade: acompanham zoom e o tamanho de texto do navegador.
+- Todo papel tem `textTransform` (só o `overline` é `uppercase`), além de família, tamanho, peso, altura de linha e letter spacing.
+- Números, IDs e valores monetários sempre em Geist Mono com algarismos tabulares (`numericTextStyles` interno: valor e variação do `StatCard`, valor do `Slider`, tamanho de arquivo do `FileUpload`; a baseline faz o mesmo em `code`/`kbd`/`pre`/`samp`).
+- `text-wrap: pretty` em títulos e parágrafos: baseline (`h1`–`h6`, `p`), variantes de título e corpo do MUI e títulos/descrições dos componentes.
 - Ícones: `Icon` exige `label` (funcional) ou `decorative`; tamanhos `iconSize` `small`/`medium`/`large` ou `1em`; cor `currentColor`. Desde o F19, `IconifyIcon` (`@midnight-indigo/ui/icons`) segue a mesma regra para os ícones do Iconify, com a altura do `size` e a proporção do ícone; os glifos internos são do Tabler.
 - Movimento: durações viram `0ms` em CSS sob reduced motion; o `UiProvider` zera as transições do MUI e desliga o ripple; `usePrefersReducedMotion()` para animações em JavaScript.
 
