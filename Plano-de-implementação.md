@@ -99,6 +99,15 @@ Terceira leva, saída dos protótipos de redesign feitos no Claude Design: palet
 | [F56 — Layout v2: Novo cliente](https://github.com/DigUu-RL/midnight-indigo-ui/issues/77) | 3 | P1 |
 | [F57 — Guia de padronização de layout](https://github.com/DigUu-RL/midnight-indigo-ui/issues/78) | 5 | P2 |
 
+## Personalização do template (F58–F59)
+
+Inspiradas no customizer do Sneat: a cor principal como subvariação do tema e o seletor de idioma da navbar. As duas entram no customizer da F28.
+
+| Feature | Fase | Prioridade |
+|---|---|---|
+| [F58 — Cor principal selecionável: Rosa ou Indigo](https://github.com/DigUu-RL/midnight-indigo-ui/issues/82) | 1 | P0 |
+| [F59 — Seletor de idioma com bandeiras](https://github.com/DigUu-RL/midnight-indigo-ui/issues/83) | 4 | P1 |
+
 Ordem de execução: fundamentos (F34–F40) primeiro, depois a baseline (F41–F43), os componentes v2 (F44–F50, que também dependem da F14, como as demais features de componentes) e, por fim, shell, galeria e layouts (F51–F56). O design v2 aceita alguns pares abaixo dos mínimos de contraste da auditoria atual (contorno de campos, placeholder e barra de rolagem); a F40 registra essas exceções no teste, com justificativa.
 
 ## Critério para beta pública
