@@ -25,6 +25,18 @@ Implementados no F02 (#3) em `@midnight-indigo/ui/tokens`. **Fonte da verdade:**
 
 **Camadas (F07, #8):** `layer.base` 0, `layer.sticky` 1100, `layer.drawer` 1200, `layer.dialog` 1300, `layer.popover` 1400, `layer.toast` 1500 e `layer.tooltip` 1600 (`z-index`, também aplicados ao `theme.zIndex` do MUI), e `backdrop.scrim` (`rgb(2 1 8 / 0.72)`, o canvas a 72%) atrás de dialogs e drawers. Uso em [`feedback.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/feedback.md#layers-and-portal).
 
+**Escalas de cor (F34, #55, padrão v2):** o grupo `color` publica três escalas fixas, ordenadas do tom mais claro ao mais escuro, em `tokens.color` e como `--mi-color-<escala>-<tom>`. **Fonte da verdade:** [`packages/ui/docs/palette.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/palette.md) ([pt-BR](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/palette.pt-BR.md)) e a tabela gerada em [`tokens.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/tokens.md#color).
+
+| Escala | Tons | Cores de identidade |
+|---|---|---|
+| `pink` | `50`–`950` | `400` = rosa oficial `#FF6AC1` (o próprio `officialMainColor`), `300` = hover `#FF93D0` |
+| `indigo` | `50`–`950` | `500` = sólido `#5E48D6`, `400` = hover e borda ativa `#7560F0`, `300` = texto e ícone `#8F7AFB` |
+| `midnight` | `50`–`850`, de 50 em 50 | Neutro com matiz indigo, os 17 valores do padrão v2, de `#F2EFFC` a `#05040E` |
+
+- Os demais tons de `pink` e `indigo` são misturas sRGB do tom de identidade com branco (claros) ou com `midnight.850` (escuros), gravadas como literais.
+- As escalas não são configuráveis: `createUiTheme` muda só as intenções; com outro `palette.official.main`, `color.pink.400` continua `#FF6AC1`.
+- Os grupos semânticos (`surface`, `border`, `state`, ...) ainda têm os valores do F02; passam a sair da escala Midnight no F36 (#57).
+
 `#FF6AC1` é o valor de `keyword` registrado em `tools/theme/theme-palette.ts` no repositório Midnight Indigo. Esse token foi escolhido explicitamente. Não assumir que cor da keyword é automaticamente apropriada para todo texto sobre toda superfície.
 
 ## 3. Modelo semântico
