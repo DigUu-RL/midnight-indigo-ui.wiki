@@ -68,6 +68,39 @@ Ordem de execução: F19, F20 e F21 primeiro; em seguida [F14 — Explorador de 
 - Toda documentação de consumidor existe em en-us e pt-br com o mesmo conteúdo; a paridade é verificada em CI.
 - Todo slot de ícone aceita ícones Iconify, renderizados offline.
 
+## Padrão visual v2 (F34–F57)
+
+Terceira leva, saída dos protótipos de redesign feitos no Claude Design: paleta em escalas (Rosa, Indigo e Midnight), intent `brand` para separar o rosa da ação principal do indigo de seleção e navegação, baseline que elimina todo estilo padrão do navegador, restyle dos componentes e layouts do starter. Os requisitos v2 dos componentes que já tinham issue aberta (F22–F33, F14 e F15) ficaram na seção "Atualização — padrão v2" de cada uma; as páginas de fundamentos v2 entraram na F14.
+
+| Feature | Fase | Prioridade |
+|---|---|---|
+| [F34 — Paleta v2: escalas Rosa, Indigo e Midnight](https://github.com/DigUu-RL/midnight-indigo-ui/issues/55) | 1 | P0 |
+| [F35 — Intent `brand` e regra de uso rosa × indigo](https://github.com/DigUu-RL/midnight-indigo-ui/issues/56) | 1 | P0 |
+| [F36 — Superfícies, bordas e elevação v2](https://github.com/DigUu-RL/midnight-indigo-ui/issues/57) | 1 | P0 |
+| [F37 — Cores de apoio, status e série de gráficos](https://github.com/DigUu-RL/midnight-indigo-ui/issues/58) | 1 | P1 |
+| [F38 — Tipografia v2](https://github.com/DigUu-RL/midnight-indigo-ui/issues/59) | 1 | P0 |
+| [F39 — Forma, espaço e dimensões v2](https://github.com/DigUu-RL/midnight-indigo-ui/issues/60) | 1 | P0 |
+| [F40 — Teste automatizado de contraste da paleta](https://github.com/DigUu-RL/midnight-indigo-ui/issues/61) | 1 | P0 |
+| [F41 — Baseline nativo: reset global do tema](https://github.com/DigUu-RL/midnight-indigo-ui/issues/62) | 2 | P0 |
+| [F42 — Baseline nativo: elementos estruturais](https://github.com/DigUu-RL/midnight-indigo-ui/issues/63) | 2 | P0 |
+| [F43 — Teste de regressão "zero estilo do navegador"](https://github.com/DigUu-RL/midnight-indigo-ui/issues/64) | 2 | P0 |
+| [F44 — Etiquetas, chips e avatares v2](https://github.com/DigUu-RL/midnight-indigo-ui/issues/65) | 2 | P0 |
+| [F45 — Campos de texto v2](https://github.com/DigUu-RL/midnight-indigo-ui/issues/66) | 2 | P0 |
+| [F46 — Checkbox, radio e switch v2](https://github.com/DigUu-RL/midnight-indigo-ui/issues/67) | 2 | P0 |
+| [F47 — Progresso, skeleton e spinner v2](https://github.com/DigUu-RL/midnight-indigo-ui/issues/68) | 2 | P1 |
+| [F48 — Sobreposições v2: diálogo, menu, dica e popover](https://github.com/DigUu-RL/midnight-indigo-ui/issues/69) | 2 | P0 |
+| [F49 — Navegação v2: abas, trilha e paginação](https://github.com/DigUu-RL/midnight-indigo-ui/issues/70) | 2 | P0 |
+| [F50 — Exibição de dados v2: KPI, tabela, lista e estado vazio](https://github.com/DigUu-RL/midnight-indigo-ui/issues/71) | 2 | P0 |
+| [F51 — Shell v2: sidebar e DashboardLayout](https://github.com/DigUu-RL/midnight-indigo-ui/issues/72) | 3 | P0 |
+| [F52 — Galeria de componentes v2 do starter](https://github.com/DigUu-RL/midnight-indigo-ui/issues/73) | 3 | P1 |
+| [F53 — Layout v2: Visão geral de vendas](https://github.com/DigUu-RL/midnight-indigo-ui/issues/74) | 3 | P1 |
+| [F54 — Layout v2: Pedidos](https://github.com/DigUu-RL/midnight-indigo-ui/issues/75) | 3 | P1 |
+| [F55 — Layout v2: Relatórios](https://github.com/DigUu-RL/midnight-indigo-ui/issues/76) | 3 | P1 |
+| [F56 — Layout v2: Novo cliente](https://github.com/DigUu-RL/midnight-indigo-ui/issues/77) | 3 | P1 |
+| [F57 — Guia de padronização de layout](https://github.com/DigUu-RL/midnight-indigo-ui/issues/78) | 5 | P2 |
+
+Ordem de execução: fundamentos (F34–F40) primeiro, depois a baseline (F41–F43), os componentes v2 (F44–F50, que também dependem da F14, como as demais features de componentes) e, por fim, shell, galeria e layouts (F51–F56). O design v2 aceita alguns pares abaixo dos mínimos de contraste da auditoria atual (contorno de campos, placeholder e barra de rolagem); a F40 registra essas exceções no teste, com justificativa.
+
 ## Critério para beta pública
 
 - UI, tokens, provider, formulários essenciais e tema publicáveis.
