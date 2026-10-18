@@ -175,6 +175,18 @@ Tipografia, ícones e movimento implementados no F04 (#5); escala v2 (Geist / Ge
 - Ícones: `Icon` exige `label` (funcional) ou `decorative`; tamanhos `iconSize` `small`/`medium`/`large` ou `1em`; cor `currentColor`. Desde o F19, `IconifyIcon` (`@midnight-indigo/ui/icons`) segue a mesma regra para os ícones do Iconify, com a altura do `size` e a proporção do ícone; os glifos internos são do Tabler.
 - Movimento: durações viram `0ms` em CSS sob reduced motion; o `UiProvider` zera as transições do MUI e desliga o ripple; `usePrefersReducedMotion()` para animações em JavaScript.
 
+Forma, espaço e dimensões v2 no F39 (#60). **Fonte da verdade:** [`components.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/en-us/components.md#shape-and-scale) e as tabelas geradas em [`tokens.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/en-us/tokens.md).
+
+| Token | Valores |
+|---|---|
+| `radius` (por papel) | `checkbox` 5, `controlSmall` 7, `control` 8, `overlay` 10 (menus, popovers, listboxes, toasts), `card` 12 (cards, painéis, tabelas, alertas), `dialog` 14, `pill` 9999 px |
+| `controlHeight` | `small` / `medium` / `large` = 32 / 40 / 48 px (`ControlSize`); `field` = 42 px, campo de texto médio |
+| `card` | `paddingBlock` 20, `paddingInline` 22 (único valor fora da grade de 4 px), `gap` 16, `gridGap` 20 px (gap padrão do `KpiGrid`) |
+| `tonalIcon` | `kpi` 42, `list` 36, `alert` 28 px (consumidos pelos componentes v2 do F50) |
+
+- Controles pequenos usam `controlSmall`, médios e grandes `control` (`controlHeights`/`controlRadii` internos em `shared/appearance.ts`).
+- Teste em `test/design-tokens-rules.test.ts`: nenhum componente escreve raio literal, espaçamento em rem/px (fora traços de 1–2 px e valores em em) ou altura/largura igual a uma altura de controle.
+
 Requisitos originais:
 
 - Tokens de fonte, tamanho, peso, altura de linha e letter spacing.
