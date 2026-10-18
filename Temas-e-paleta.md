@@ -197,12 +197,14 @@ Requisitos originais:
 
 ## 8. Estilos nativos do navegador
 
-Implementado no F20 (#37). **Fonte da verdade:** [`packages/ui/docs/native-styles.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/native-styles.md) ([pt-BR](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/native-styles.pt-BR.md)).
+Implementado no F20 (#37); reset global dos controles no F41 (#62). **Fonte da verdade:** [`packages/ui/docs/en-us/native-styles.md`](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/en-us/native-styles.md) ([pt-BR](https://github.com/DigUu-RL/midnight-indigo-ui/blob/main/packages/ui/docs/pt-br/native-styles.md)).
 
-- Com `baseline` (padrão), o `UiProvider` estiliza com os tokens o que o navegador desenha sozinho: esquema de cor, barras de rolagem (`border.control` sobre `surface.canvas`, desde o F36), seleção (`accent.selection`/`accent.onSelection`), cursor de texto (`focus.ring`), `accent-color` (`intent.brand.main` desde o F35), autofill, foco de elementos nativos, placeholder (`text.muted`), links e elementos de texto.
+- **Prioridade:** os tokens do tema vêm antes de qualquer padrão do navegador; nenhum elemento mostra estilo padrão do navegador. O consumidor muda a aparência dos elementos nativos só pela API do tema (paleta de `createUiTheme`/`UiProvider`), já que a baseline lê toda cor como `var(--mi-*)`.
+- Com `baseline` (padrão), o `UiProvider` estiliza com os tokens o que o navegador desenha sozinho: esquema de cor, barras de rolagem (finas, polegar `border.default` sobre `surface.canvas` desde o F41, `border.control` com o cursor em cima), seleção (`accent.selection`, derivado de `brand`), cursor de texto e foco em rosa (`focus.ring`), `accent-color` (`intent.brand.main` desde o F35), autofill (`surface.field`/`text.primary` nos campos nativos desde o F41), placeholder (`text.placeholder` desde o F41), links e elementos de texto.
+- Reset (F41): `button`, `input`, `select` e `textarea` com `appearance: none`, `font: inherit`, `color: inherit`, sem fundo e sem borda; `checkbox`, `radio`, `range` e `color` ficam fora até o F42 desenhá-los.
 - Regras de elemento em `:where()`: qualquer classe vence; nada redefine margens ou tipografia do conteúdo. `baseline={false}` não aplica nenhum estilo global.
-- `scrollbarStyles` dá as mesmas barras a contêineres internos e já está em Table, Tabs, TabNavigation, Sidebar, Combobox, Dialog, Drawer, Menu, ContextMenu e Popover; `autofillStyles(fundo, texto)` mantém as cores de um campo próprio.
-- Alto contraste (`forced-colors`): cores de sistema para barras, seleção, foco e `mark`.
+- `scrollbarStyles` dá as mesmas barras a contêineres internos (Table, Sidebar, Combobox, Dialog, Drawer, Menu, ContextMenu e Popover); `hiddenScrollbarStyles` esconde a barra das fileiras de Tabs e TabNavigation; `autofillStyles(fundo, texto)` mantém as cores de um campo próprio.
+- Alto contraste (`forced-colors`): cores de sistema para barras, seleção, foco e `mark`; os controles resetados voltam à aparência do sistema (`revert`), e a fileira de abas volta a mostrar a barra.
 
 ## 9. Verificações obrigatórias
 
