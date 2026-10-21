@@ -6,7 +6,7 @@ Estratégia de testes do monorepo (F17, [#18](https://github.com/DigUu-RL/midnig
 
 | Camada | Onde | Ferramentas | O que garante |
 | --- | --- | --- | --- |
-| Unidade e comportamento | `packages/ui/src/**/index.test.tsx` | Vitest, Testing Library, user-event, jsdom | Comportamento observável por teclado e ponteiro, estados, textos traduzíveis, CSS gerado |
+| Unidade e comportamento | `packages/ui/src/**/index.test.tsx` | Vitest (pool `vmThreads`: cada arquivo num contexto de VM dentro de uma thread, um terço do tempo do pool padrão; os testes de streaming no servidor, que precisam do `ReadableStream` do Node, ficam no projeto `node-streams`), Testing Library, user-event, jsdom | Comportamento observável por teclado e ponteiro, estados, textos traduzíveis, CSS gerado |
 | Acessibilidade em jsdom | os mesmos testes (`expectNoAxeViolations`) | axe-core | Papéis, nomes e atributos ARIA de cada componente (sem contraste: o jsdom não pinta) |
 | Performance em Node | `packages/ui/src/**/*.performance.test.ts(x)` | Vitest (arquivos em série) | Trabalho limitado pela página e não pelos dados (contagens) e orçamentos de tempo do processamento de linhas |
 | Exports e artefato | `packages/ui/test/exports-map.test.ts`, `fixtures/consumer` | Vitest, `node:test`, `tsc` | Lista pública de subpaths, tipos do output compilado, grafo de imports (botão não carrega charts nem dashboard; dashboard não carrega charts), tarball do `pnpm pack` |
@@ -40,7 +40,7 @@ Os testes exercitam comportamento real; snapshots ficam restritos às regras de 
 | `pnpm check:bundle` | Bundle budgets (exige `pnpm build`); `node scripts/check-bundle-size.ts --update` regrava baselines e orçamentos |
 | `pnpm create:starter <pasta> [--pack]` | Gera uma cópia independente do starter (`--pack`: com o tarball do build local) |
 | `pnpm check:starter` | Gera, instala (precisa do registry), faz o build e serve uma cópia do starter (exige o build da biblioteca) |
-| `pnpm check` | Gate completo do job `check`: build, typecheck, lint, format, testes, performance em Node, publint/attw, limpeza de `src/`, licenças, bundle budgets |
+| `pnpm check` | Gate completo do job `check`: build, typecheck, lint, format, testes, performance em Node, publint/attw, limpeza de `src/`, licenças, bundle budgets. `scripts/check.ts` roda o build, depois lado a lado o lint, a cadeia typecheck → format → source → licenças → bundle e a cadeia testes → `check:package` (o `attw --pack` não empacota junto com a fixture), e por fim a performance sozinha; uma linha por etapa com o tempo, e a saída só da etapa que falhar (≈3 min, contra ≈6 min em série) |
 
 No pacote do navegador (`pnpm --filter @midnight-indigo/browser-tests run <script>`): `test:e2e`, `test:visual` (projetos `visual` e `native-*`), `test:visual:update` e `test:performance`. Na primeira vez, instale os navegadores: `pnpm --filter @midnight-indigo/browser-tests exec playwright install chromium firefox webkit`.
 
