@@ -28,7 +28,7 @@ Formulários são parte central da biblioteca e não um apêndice do dashboard. 
 
 ### Data e opções avançadas
 
-- `DatePicker`, `TimePicker` e, se justificado, `DateTimePicker` com locale.
+- `DatePicker`, `DateRangePicker`, `TimePicker` e `DateTimePicker` com locale.
 - `SegmentedControl` quando semanticamente apropriado para poucas opções mutuamente exclusivas.
 - `InputGroup` e adornments prefix/suffix sem quebrar o nome acessível.
 - `Fieldset`/`Legend` para controles agrupados.
@@ -81,7 +81,7 @@ Referência completa: [`packages/ui/docs/forms.md`](https://github.com/DigUu-RL/
 - **`@midnight-indigo/ui/forms`**: `FormField`, `Fieldset`, `FormActions`, `TextField`, `TextArea`, `NumberField`, `PasswordField`, `SearchField`, `Select` (nativo), `Combobox` (padrão combobox da APG, teclado do `useAutocomplete` do MUI), `Checkbox`, `CheckboxGroup`, `RadioGroup`, `Switch`, `Slider` (nativo, com slot para valor preciso), `FileUpload` (input nativo; drag-and-drop é complemento), `Form`, `ErrorSummary` e `SubmitButton`.
 - **Checkbox e Switch**: `label` (em negrito, o que o controle ativa) e `description` (o que acontece quando ativo) são opcionais; sem `label`, o nome vem de `aria-label`/`aria-labelledby` e um controle sem nome nenhum lança erro.
 - **Validação**: `Form` (`noValidate`) converte as restrições nativas em mensagens traduzíveis e soma `validate` síncrono ou assíncrono; após um submit com erro, o resumo recebe foco uma vez e os campos são revalidados no blur, sem mover foco nem usar live regions. Estados: `idle`, `validating`, `invalid`, `submitting`, `success`, `error`; sucesso em `role=status`, falha de envio em `role=alert`.
-- **`@midnight-indigo/ui/forms/date-pickers`**: `DatePickersProvider` (locale date-fns e textos do MUI X), `DatePicker`, `TimePicker`, `DateTimePicker`.
+- **`@midnight-indigo/ui/forms/date-pickers`**: `DatePickersProvider` (locale date-fns), `DatePicker`, `DateRangePicker`, `TimePicker`, `DateTimePicker`. Campos da biblioteca (mesmo quadro, rótulo, descrição e erro dos outros campos) com painel próprio: a data é digitada na ordem do idioma (separadores automáticos) ou escolhida no painel, que abre num clique no campo sem tirar o foco dele. O painel tem períodos predefinidos à esquerda, que rolam dentro da altura dos calendários; calendário com setas e listas de mês e ano (anos virtualizados, crescendo com a rolagem); dois meses lado a lado no intervalo, com prévia sob o ponteiro e `maxDays`; e rodapé com Limpar, Cancelar (`outline`, `brand`) e Aplicar (`solid`, `official`). A escolha só chega ao campo com Aplicar. A troca de mês desliza os dias suavemente na direção da navegação. Textos são component labels (`datePicker`), traduzidos pelo `I18nProvider`.
 - **`@midnight-indigo/ui/forms/react-hook-form`**: `useFieldController`, `useCheckedController`, `toErrorSummaryItems`.
 - **Textos**: todo texto padrão tem `labels` com defaults exportados (`defaultFormLabels`, `defaultComboboxLabels`, ...); textos com números são funções.
-- **Fora desta entrega**: `SegmentedControl`, `InputGroup` separado (prefixo/sufixo já cobrem o caso comum) e Combobox de seleção múltipla continuam no roadmap.- **Tipagem do MUI X**: as declarações de `@mui/x-date-pickers` importam `react-transition-group/CSSTransition` sem extensão; em `NodeNext` sem `skipLibCheck` isso gera TS7016. `Bundler` não é afetado; a fixture e o `forms.md` mostram a declaração que corrige.
+- **Fora desta entrega**: `SegmentedControl`, `InputGroup` separado (prefixo/sufixo já cobrem o caso comum) e Combobox de seleção múltipla continuam no roadmap.
